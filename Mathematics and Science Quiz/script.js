@@ -174,6 +174,35 @@ const questionBank = {
     { category: 'PHYSICS', question: 'Which lens converges parallel rays?', answers: ['Concave', 'Convex', 'Plane', 'Prism'], correct: 1, fact: 'A convex lens bends rays together to a focus.' },
     { category: 'PHYSICS', question: 'What is the value of gravity near Earth?', answers: ['1.6 m/s²', '9.8 m/s²', '30 m/s²', '98 m/s²'], correct: 1, fact: 'Acceleration due to gravity is about 9.8 m/s².' },
     { category: 'PHYSICS', question: 'What is the SI unit of power?', answers: ['Joule', 'Watt', 'Newton', 'Ampere'], correct: 1, fact: 'Power is measured in watts.' },
+    { category: 'PHYSICS', question: 'What does a barometer measure?', answers: ['Temperature', 'Pressure', 'Current', 'Distance'], correct: 1, fact: 'A barometer measures atmospheric pressure.' },
+    { category: 'PHYSICS', question: 'Which quantity is a vector?', answers: ['Speed', 'Mass', 'Velocity', 'Time'], correct: 2, fact: 'Velocity has both magnitude and direction, so it is a vector.' },
+    { category: 'PHYSICS', question: 'What is the unit of work in the SI system?', answers: ['Watt', 'Newton', 'Joule', 'Pascal'], correct: 2, fact: 'Work and energy are measured in joules.' },
+    { category: 'PHYSICS', question: 'Which colour of visible light has the longest wavelength?', answers: ['Red', 'Blue', 'Green', 'Violet'], correct: 0, fact: 'Red light has the longest wavelength in the visible spectrum.' },
+    { category: 'PHYSICS', question: 'What type of mirror is commonly used as a car rear-view mirror?', answers: ['Concave', 'Convex', 'Plane', 'Cylindrical'], correct: 1, fact: 'Convex mirrors give a wider field of view.' },
+    { category: 'PHYSICS', question: 'What is transferred by a mechanical wave?', answers: ['Matter only', 'Energy', 'A vacuum', 'Mass at every point'], correct: 1, fact: 'A wave transfers energy without permanently transferring matter.' },
+    { category: 'PHYSICS', question: 'Which instrument measures potential difference?', answers: ['Ammeter', 'Voltmeter', 'Ohmmeter', 'Galvanometer'], correct: 1, fact: 'A voltmeter measures potential difference in volts.' },
+    { category: 'PHYSICS', question: 'A force that opposes motion between surfaces is:', answers: ['Tension', 'Friction', 'Thrust', 'Upthrust'], correct: 1, fact: 'Friction opposes relative motion or attempted motion.' },
+    { category: 'PHYSICS', question: 'Which law states that F = ma?', answers: ['Newton’s first law', 'Newton’s second law', 'Ohm’s law', 'Hooke’s law'], correct: 1, fact: 'Newton’s second law relates force, mass and acceleration.' },
+    { category: 'PHYSICS', question: 'What happens to a metal rod when it is heated uniformly?', answers: ['It contracts', 'It expands', 'It freezes', 'It loses mass'], correct: 1, fact: 'Most metals expand when heated.' },
+    { category: 'PHYSICS', question: 'Which energy is stored in a stretched spring?', answers: ['Elastic potential', 'Chemical', 'Nuclear', 'Sound'], correct: 0, fact: 'A stretched or compressed spring stores elastic potential energy.' },
+    { category: 'PHYSICS', question: 'What is the SI unit of frequency?', answers: ['Hertz', 'Metre', 'Second', 'Decibel'], correct: 0, fact: 'Frequency is measured in hertz.' },
+    { category: 'PHYSICS', question: 'Which part of the electromagnetic spectrum has the highest frequency?', answers: ['Radio waves', 'Infrared', 'Visible light', 'Gamma rays'], correct: 3, fact: 'Gamma rays have the highest frequencies and shortest wavelengths.' },
+    { category: 'PHYSICS', question: 'An object at rest tends to remain at rest according to:', answers: ['Newton’s first law', 'Newton’s second law', 'Newton’s third law', 'Law of conservation of energy'], correct: 0, fact: 'Newton’s first law describes inertia.' },
+    { category: 'PHYSICS', question: 'Which simple machine is a see-saw?', answers: ['Lever', 'Pulley', 'Inclined plane', 'Wheel and axle'], correct: 0, fact: 'A see-saw is an example of a first-class lever.' },
+    { category: 'PHYSICS', question: 'What is the normal atmospheric pressure at sea level approximately?', answers: ['101 kPa', '10 kPa', '1 kPa', '1000 kPa'], correct: 0, fact: 'Normal atmospheric pressure at sea level is about 101 kilopascals.' },
+    { category: 'PHYSICS', question: 'Which quantity is measured in coulombs?', answers: ['Electric charge', 'Resistance', 'Current', 'Voltage'], correct: 0, fact: 'Electric charge is measured in coulombs.' },
+    { category: 'PHYSICS', question: 'Which process is heat transfer in solids without bulk movement?', answers: ['Conduction', 'Convection', 'Radiation', 'Evaporation'], correct: 0, fact: 'Conduction transfers thermal energy through solids.' },
+    { category: 'PHYSICS', question: 'Heat transfer by movement of fluids is called:', answers: ['Conduction', 'Convection', 'Reflection', 'Radiation'], correct: 1, fact: 'Convection involves the movement of heated fluids.' },
+    { category: 'PHYSICS', question: 'Which state of matter can flow and take the shape of its container?', answers: ['Solid', 'Liquid', 'Plasma only', 'Crystal'], correct: 1, fact: 'Liquids flow and take the shape of their container.' },
+    { category: 'PHYSICS', question: 'What is the density formula?', answers: ['mass × volume', 'mass ÷ volume', 'volume ÷ mass', 'weight × volume'], correct: 1, fact: 'Density equals mass divided by volume.' },
+    { category: 'PHYSICS', question: 'Which lens is used to correct short-sightedness?', answers: ['Convex', 'Concave', 'Cylindrical', 'Biconvex'], correct: 1, fact: 'A concave lens helps a short-sighted eye focus distant objects.' },
+    { category: 'PHYSICS', question: 'What is the bending of light as it passes between media called?', answers: ['Reflection', 'Refraction', 'Dispersion', 'Diffraction'], correct: 1, fact: 'Refraction is the change in direction as light changes speed between media.' },
+    { category: 'PHYSICS', question: 'Which instrument is used to measure small lengths accurately?', answers: ['Micrometer screw gauge', 'Thermometer', 'Ammeter', 'Stopwatch'], correct: 0, fact: 'A micrometer screw gauge measures very small lengths accurately.' },
+    { category: 'PHYSICS', question: 'What is the unit of density in the SI system?', answers: ['kg/m³', 'm/kg', 'N/m²', 'J/kg'], correct: 0, fact: 'SI density is measured in kilograms per cubic metre.' },
+    { category: 'PHYSICS', question: 'Which effect describes a change in frequency caused by relative motion?', answers: ['Doppler effect', 'Photoelectric effect', 'Piezoelectric effect', 'Tyndall effect'], correct: 0, fact: 'The Doppler effect changes observed frequency because of relative motion.' },
+    { category: 'PHYSICS', question: 'What is the main energy transfer in an electric motor?', answers: ['Electrical to mechanical', 'Chemical to light', 'Heat to sound', 'Mechanical to electrical'], correct: 0, fact: 'An electric motor converts electrical energy to mechanical energy.' },
+    { category: 'PHYSICS', question: 'What is the main energy transfer in a generator?', answers: ['Mechanical to electrical', 'Electrical to heat', 'Chemical to sound', 'Light to chemical'], correct: 0, fact: 'A generator converts mechanical energy into electrical energy.' },
+    { category: 'PHYSICS', question: 'Which particle carries negative electric charge?', answers: ['Proton', 'Neutron', 'Electron', 'Photon'], correct: 2, fact: 'An electron carries negative electric charge.' },
   ],
   chemistry: [
     { category: 'CHEMISTRY', question: 'What is the chemical symbol for sodium?', answers: ['So', 'S', 'Na', 'N'], correct: 2, fact: 'Sodium is Na from natrium.' },
@@ -936,6 +965,19 @@ async function startQuiz(event) {
   quizDifficultyLevel = candidate.examStandard;
   const requestedCount = Number(questionCountSelect.value) || 20;
   requestedRoundCount = requestedCount;
+  const selectedSubject = subjectSelect.value;
+  const subjectPool = getQuestionPoolForDifficulty(selectedSubject, quizDifficultyLevel);
+  const availableCount = Math.max(0, subjectPool.length);
+  if (!availableCount) {
+    participantRegistrationStatus.hidden = false;
+    participantRegistrationStatus.textContent = 'No questions are available for this subject. Please select another subject.';
+    return;
+  }
+  if (requestedCount > availableCount) {
+    participantRegistrationStatus.hidden = false;
+    participantRegistrationStatus.textContent = `Only ${availableCount} questions are available for ${getSubjectLabel(selectedSubject)}. Please select an offered question count.`;
+    return;
+  }
   trialAttemptStart = Number(accessState.attempts || 0);
   let currentAccess = accessState;
   if (!accessState.approved && !accessState.trialStartedAt) {
