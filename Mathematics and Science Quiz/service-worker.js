@@ -1,4 +1,4 @@
-const CACHE_NAME = 'you-matter-v27';
+const CACHE_NAME = 'you-matter-v30';
 const APP_FILES = [
   './',
   './index.html',
@@ -40,6 +40,8 @@ const APP_FILES = [
   './New folder/IMG-20251222-WA0026.jpg',
   './New folder/IMG_20230214_110033.jpg',
   './styles.css',
+  '../seasonal-theme.css',
+  '../seasonal-theme.js',
   './exam-extractor/question-bank.generated.js',
   './question-bank/nigeria-jss1-mathematics.md',
   './question-bank/nigeria-jss1-basic-science.md',

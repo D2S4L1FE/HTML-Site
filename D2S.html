@@ -226,8 +226,9 @@
             .footer-inner { flex-direction: column; }
         }
     </style>
+    <link rel="stylesheet" href="seasonal-theme.css">
 </head>
-<body>
+<body data-site="you-matter">
     <header class="site-header">
         <nav class="nav container" aria-label="Main navigation">
             <a class="brand" href="#home"><span class="brand-mark">✦</span> You Matter</a>
@@ -245,6 +246,7 @@
         <section class="hero" id="home">
             <div class="container hero-content">
                 <span class="eyebrow">A gentle place to begin again</span>
+                <div class="seasonal-indicator" aria-live="polite"><span class="seasonal-indicator-icon" aria-hidden="true"></span><span class="seasonal-indicator-label"></span></div>
                 <h1>Your life is still becoming.</h1>
                 <p>Welcome to a quiet corner for honest reflection, small brave steps, and the reminder that your presence makes a difference.</p>
                 <div class="hero-actions"><a class="button light" href="#paths">Explore the pathways <span aria-hidden="true">↓</span></a><a class="button support" href="support.html">Support the work <span aria-hidden="true">↗</span></a><a class="button outline" href="#live" style="color:#fff;border-color:rgba(255,255,255,.5)">Come as you are</a></div>
@@ -353,6 +355,7 @@
         </section>
     </main>
     <footer><div class="container footer-inner"><span class="footer-brand">You Matter</span><span>Keep going gently. One breath, one day, one beginning.</span><span>© 2026 You Matter</span></div></footer>
+    <script src="seasonal-theme.js"></script>
     <script>
         const themeSelect = document.querySelector('#theme-select');
         const pathCards = document.querySelectorAll('.path-card');

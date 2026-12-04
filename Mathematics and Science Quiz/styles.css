@@ -218,6 +218,37 @@ h1 span { color: #ffe16b; }
 .feedback { color: #72e0b1; }
 .feedback.is-incorrect { color: #ffad9c; }
 .result-badge { border: 1px solid #55512f; border-radius: 12px; color: #ffe16b; background: #2b2a25; }
+
+/* Strong text contrast for the winter and seasonal overlays. */
+.brand,
+.you-matter-link,
+.top-note,
+.seasonal-indicator,
+.eyebrow,
+h1,
+.sign-in-panel h2,
+.field-label,
+.difficulty-note,
+.profile-storage-note,
+.intro,
+.result-message {
+  text-shadow: 0 1px 3px rgba(2, 8, 21, .95);
+}
+
+.brand,
+.you-matter-link,
+.top-note,
+.seasonal-indicator,
+.eyebrow,
+h1,
+.sign-in-panel h2,
+.field-label,
+.difficulty-note,
+.profile-storage-note,
+.intro,
+.result-message {
+  opacity: 1;
+}
 .result-title { color: #f4f7ff; }
 .result-percentage { color: #ffe16b; }
 .result-score { color: #6bd8f0; }

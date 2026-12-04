@@ -1,0 +1,421 @@
+:root {
+    --season-accent: #79cde0;
+    --season-highlight: #d9e7ff;
+    --season-glow: rgba(82, 182, 214, .14);
+    --season-dot: #294267;
+    --season-background-start: #071426;
+    --season-background-end: #101b35;
+    --season-site-moss: #496d79;
+    --season-site-leaf: #9fc2cc;
+    --season-site-cream: #edf3f3;
+    --season-site-paper: #fbfdfc;
+    --season-site-sun: #d8b274;
+    --season-site-coral: #d58e87;
+    --season-site-line: rgba(44, 92, 111, .16);
+    --season-site-header: rgba(250, 253, 252, .88);
+    --season-hero-strong: rgba(37, 57, 68, .78);
+    --season-hero-soft: rgba(37, 57, 68, .24);
+}
+
+:root[data-season="spring"] {
+    --season-accent: #73dba7;
+    --season-highlight: #f0a1c2;
+    --season-glow: rgba(95, 210, 149, .15);
+    --season-dot: #354c3c;
+    --season-background-start: #10251c;
+    --season-background-end: #1b3025;
+    --season-site-moss: #4c795c;
+    --season-site-leaf: #a8c989;
+    --season-site-cream: #f2f5e7;
+    --season-site-paper: #fffdf9;
+    --season-site-sun: #efc35e;
+    --season-site-coral: #d9879c;
+    --season-site-line: rgba(63, 117, 78, .16);
+    --season-site-header: rgba(255, 253, 248, .88);
+    --season-hero-strong: rgba(34, 62, 42, .76);
+    --season-hero-soft: rgba(34, 62, 42, .2);
+}
+
+:root[data-season="summer"] {
+    --season-accent: #f3cb62;
+    --season-highlight: #ff9f70;
+    --season-glow: rgba(243, 181, 75, .15);
+    --season-dot: #51432c;
+    --season-background-start: #2a2115;
+    --season-background-end: #34291a;
+    --season-site-moss: #326f61;
+    --season-site-leaf: #7eba9a;
+    --season-site-cream: #f4f3e7;
+    --season-site-paper: #fffdf8;
+    --season-site-sun: #edb54d;
+    --season-site-coral: #d97b62;
+    --season-site-line: rgba(77, 111, 73, .16);
+    --season-site-header: rgba(255, 253, 248, .88);
+    --season-hero-strong: rgba(72, 53, 26, .72);
+    --season-hero-soft: rgba(72, 53, 26, .2);
+}
+
+:root[data-season="autumn"] {
+    --season-accent: #e8a264;
+    --season-highlight: #df8265;
+    --season-glow: rgba(211, 121, 71, .16);
+    --season-dot: #50362e;
+    --season-background-start: #2c1e1a;
+    --season-background-end: #36251f;
+    --season-site-moss: #846146;
+    --season-site-leaf: #bd9262;
+    --season-site-cream: #f5ede1;
+    --season-site-paper: #fffaf3;
+    --season-site-sun: #d99043;
+    --season-site-coral: #bf6d52;
+    --season-site-line: rgba(117, 81, 52, .17);
+    --season-site-header: rgba(255, 250, 243, .9);
+    --season-hero-strong: rgba(70, 43, 29, .78);
+    --season-hero-soft: rgba(70, 43, 29, .24);
+}
+
+:root[data-season="winter"] {
+    --season-accent: #79cde0;
+    --season-highlight: #d9e7ff;
+    --season-glow: rgba(82, 182, 214, .14);
+    --season-dot: #294267;
+    --season-background-start: #071426;
+    --season-background-end: #101b35;
+    --season-site-moss: #496d79;
+    --season-site-leaf: #9fc2cc;
+    --season-site-cream: #edf3f3;
+    --season-site-paper: #fbfdfc;
+    --season-site-sun: #d8b274;
+    --season-site-coral: #d58e87;
+    --season-site-line: rgba(44, 92, 111, .16);
+    --season-site-header: rgba(250, 253, 252, .88);
+    --season-hero-strong: rgba(37, 57, 68, .78);
+    --season-hero-soft: rgba(37, 57, 68, .24);
+}
+
+:root[data-season] body[data-site="you-matter"] {
+    --moss: var(--season-site-moss);
+    --leaf: var(--season-site-leaf);
+    --cream: var(--season-site-cream);
+    --paper: var(--season-site-paper);
+    --sun: var(--season-site-sun);
+    --coral: var(--season-site-coral);
+    --line: var(--season-site-line);
+    background-color: var(--cream);
+    transition: background-color .5s ease, color .5s ease;
+}
+
+:root[data-season] body[data-site="you-matter"] .site-header {
+    background: var(--season-site-header);
+}
+
+:root[data-season] body[data-site="you-matter"] .hero {
+    background-image:
+        linear-gradient(90deg, var(--season-hero-strong), var(--season-hero-soft)),
+        url('https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=2200&q=85');
+}
+
+:root[data-season] body[data-site="you-matter"] .intro {
+    background-image:
+        linear-gradient(90deg, color-mix(in srgb, var(--cream) 96%, transparent), color-mix(in srgb, var(--cream) 78%, transparent)),
+        url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=2200&q=85');
+}
+
+:root[data-season] body[data-site="you-matter"] .paths-cta {
+    background-image:
+        linear-gradient(100deg, color-mix(in srgb, var(--moss) 94%, transparent), color-mix(in srgb, var(--moss) 68%, transparent)),
+        url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1500&q=85');
+}
+
+:root[data-season] body[data-site="you-matter"] .support-section {
+    background-image:
+        linear-gradient(100deg, color-mix(in srgb, var(--moss) 94%, transparent), color-mix(in srgb, var(--season-accent) 48%, transparent)),
+        url('https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=2200&q=85');
+}
+
+.seasonal-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 7px 12px;
+    border: 1px solid color-mix(in srgb, var(--season-accent) 38%, transparent);
+    border-radius: 100px;
+    color: var(--season-highlight);
+    background: color-mix(in srgb, var(--season-accent) 12%, transparent);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .01em;
+}
+
+.seasonal-indicator-icon {
+    color: var(--season-accent);
+    font-size: 1rem;
+}
+
+.hero .seasonal-indicator {
+    margin-top: 18px;
+    border-color: rgba(255, 255, 255, .32);
+    color: #fff;
+    background: rgba(18, 35, 29, .38);
+    backdrop-filter: blur(8px);
+}
+
+:root[data-season] body[data-app="distinct-youngsters"] {
+    --ink: #f4f7ff;
+    --muted: #a5b2ca;
+    --green: var(--season-highlight);
+    --green-dark: var(--season-accent);
+    color: var(--ink);
+    background-color: #702342;
+    background-image:
+        radial-gradient(rgba(255, 255, 255, .13) .8px, transparent .8px),
+        radial-gradient(ellipse at 12% 8%, rgba(62, 183, 233, .9), transparent 40%),
+        radial-gradient(ellipse at 88% 16%, rgba(245, 198, 92, .85), transparent 34%),
+        radial-gradient(ellipse at 82% 88%, rgba(142, 104, 219, .84), transparent 44%),
+        linear-gradient(135deg, #45a9d8 0%, #c9a249 38%, #8752b7 68%, #712243 100%);
+    background-size: 20px 20px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+    background-attachment: fixed;
+    transition: background-color .5s ease, color .5s ease;
+}
+
+:root[data-season] body[data-app="distinct-youngsters"] .brand-mark {
+    color: #081426;
+    background: var(--season-accent);
+}
+
+:root[data-season] body[data-app="distinct-youngsters"] .brand-dot,
+:root[data-season] body[data-app="distinct-youngsters"] .eyebrow-icon,
+:root[data-season] body[data-app="distinct-youngsters"] .footer-spark,
+:root[data-season] body[data-app="distinct-youngsters"] .page-footer span,
+:root[data-season] body[data-app="distinct-youngsters"] h1 span,
+:root[data-season] body[data-app="distinct-youngsters"] .result-percentage,
+:root[data-season] body[data-app="distinct-youngsters"] .score-pill span:first-child {
+    color: var(--season-highlight);
+}
+
+:root[data-season] body[data-app="distinct-youngsters"] .eyebrow,
+:root[data-season] body[data-app="distinct-youngsters"] .question-category,
+:root[data-season] body[data-app="distinct-youngsters"] .result-score {
+    color: var(--season-accent);
+}
+
+:root[data-season] body[data-app="distinct-youngsters"] .status-dot {
+    background: var(--season-accent);
+    box-shadow: 0 0 10px var(--season-glow);
+}
+
+:root[data-season] body[data-app="distinct-youngsters"] .quiz-card {
+    border-top: 3px solid var(--season-highlight);
+    box-shadow: 0 24px 70px var(--season-glow), 0 0 0 1px #132a46;
+}
+
+:root[data-season] body[data-app="distinct-youngsters"] .button-primary {
+    background: linear-gradient(100deg, var(--season-accent), var(--season-highlight));
+}
+
+:root[data-season] body[data-app="distinct-youngsters"] .button-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+:root[data-season] body[data-app="distinct-youngsters"] .progress-fill {
+    background: linear-gradient(90deg, var(--season-accent), var(--season-highlight));
+}
+
+:root[data-season] body[data-app="distinct-youngsters"] .seasonal-indicator {
+    border-color: color-mix(in srgb, var(--season-accent) 40%, transparent);
+    color: var(--season-highlight);
+    background: color-mix(in srgb, var(--season-accent) 10%, transparent);
+}
+
+.seasonal-background {
+    position: fixed;
+    z-index: 2;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.christmas-objects {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: none;
+}
+
+:root[data-season="winter"] .christmas-objects {
+    display: block;
+}
+
+.christmas-sleigh {
+    position: absolute;
+    top: clamp(72px, 11vh, 128px);
+    left: 0;
+    color: #fff;
+    font-size: clamp(1.7rem, 3.4vw, 2.7rem);
+    white-space: nowrap;
+    text-shadow: 0 0 16px rgba(255, 211, 105, .9);
+    animation: christmas-sleigh-flight 28s linear infinite;
+}
+
+.christmas-tree {
+    position: absolute;
+    bottom: 54px;
+    width: clamp(190px, 19vw, 290px);
+    height: clamp(250px, 31vw, 430px);
+    filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .32));
+    animation: christmas-tree-sway 3s ease-in-out infinite alternate;
+}
+
+.christmas-tree img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+    border: 5px solid rgba(255, 250, 226, .86);
+    border-radius: 48% 48% 18px 18px;
+    box-shadow:
+        0 0 24px rgba(255, 211, 105, .9),
+        inset 0 0 0 2px rgba(255, 255, 255, .25);
+}
+
+.christmas-tree-left { left: clamp(8px, 3vw, 48px); }
+.christmas-tree-right { right: clamp(8px, 3vw, 48px); animation-delay: -1.5s; }
+
+.christmas-gifts {
+    position: absolute;
+    bottom: 14px;
+    z-index: 3;
+    font-size: clamp(1.5rem, 3vw, 3.1rem);
+    letter-spacing: -.18em;
+    line-height: 1;
+    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .35));
+}
+
+.christmas-gifts-left { left: clamp(22px, 5vw, 82px); }
+.christmas-gifts-right { right: clamp(22px, 5vw, 82px); }
+
+.christmas-santa {
+    position: absolute;
+    bottom: 22px;
+    right: clamp(330px, 34vw, 470px);
+    z-index: 4;
+    font-size: clamp(3.2rem, 6vw, 6.2rem);
+    line-height: 1;
+    filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .38));
+    animation: christmas-snowman-bob 3.6s ease-in-out infinite;
+}
+
+.christmas-deer {
+    position: absolute;
+    bottom: 24px;
+    z-index: 4;
+    font-size: clamp(3.8rem, 7vw, 7.2rem);
+    line-height: 1;
+    filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .38));
+    animation: christmas-deer-walk 4s ease-in-out infinite alternate;
+}
+
+.christmas-deer-left { left: clamp(150px, 16vw, 255px); }
+.christmas-deer-right { right: clamp(150px, 16vw, 255px); animation-delay: -2s; }
+
+.christmas-snowman {
+    position: absolute;
+    bottom: 22px;
+    left: clamp(58px, 9vw, 118px);
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    text-shadow: 0 0 14px rgba(220, 239, 255, .8);
+    animation: christmas-snowman-bob 3.6s ease-in-out infinite;
+}
+
+body[data-site="you-matter"] > :not(.seasonal-background):not(header),
+body[data-app="distinct-youngsters"] > :not(.seasonal-background) {
+    position: relative;
+    z-index: 1;
+}
+
+:root[data-season="winter"] .seasonal-background::before {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    background-image:
+        radial-gradient(circle, rgba(255, 255, 255, .9) 0 1px, transparent 2px),
+        radial-gradient(circle, rgba(220, 239, 255, .82) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle, rgba(255, 255, 255, .62) 0 2px, transparent 3px);
+    background-position: 0 0, 40px 50px, 130px 90px;
+    background-size: 130px 160px, 220px 240px, 310px 330px;
+    animation: winter-snowfall 18s linear infinite;
+    content: '';
+    opacity: .48;
+}
+
+:root[data-season="winter"] .seasonal-background::after {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
+    height: 22px;
+    background-image:
+        radial-gradient(circle at 16px 10px, #f8d36e 0 3px, transparent 4px),
+        radial-gradient(circle at 16px 10px, #ed7168 0 3px, transparent 4px),
+        radial-gradient(circle at 16px 10px, #64c99a 0 3px, transparent 4px),
+        linear-gradient(to bottom, transparent 8px, rgba(255, 255, 255, .24) 9px, transparent 10px);
+    background-position: 0 0, 32px 0, 64px 0, 0 0;
+    background-size: 96px 22px;
+    filter: drop-shadow(0 0 7px rgba(255, 214, 111, .9));
+    animation: winter-lights 1.8s ease-in-out infinite alternate;
+    content: '';
+}
+
+@keyframes winter-snowfall {
+    to { background-position: 0 160px, 40px 290px, 130px 420px; }
+}
+
+@keyframes winter-lights {
+    from { opacity: .8; }
+    to { opacity: 1; }
+}
+
+@keyframes christmas-sleigh-flight {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100vw); }
+}
+
+@keyframes christmas-tree-sway {
+    from { transform: rotate(-3deg); }
+    to { transform: rotate(3deg); }
+}
+
+@keyframes christmas-snowman-bob {
+    50% { transform: translateY(-8px); }
+}
+
+@keyframes christmas-deer-walk {
+    from { transform: translateX(-5px) rotate(-2deg); }
+    to { transform: translateX(5px) rotate(2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root[data-season] body[data-site="you-matter"],
+    :root[data-season] body[data-app="distinct-youngsters"] { transition: none; }
+    :root[data-season="winter"] .seasonal-background::before,
+    :root[data-season="winter"] .seasonal-background::after { animation: none; }
+    .christmas-sleigh,
+    .christmas-tree,
+    .christmas-santa,
+    .christmas-deer,
+    .christmas-snowman { animation: none; }
+}
+
+@media (max-width: 640px) {
+    .christmas-tree { bottom: 38px; width: 130px; height: 190px; opacity: .92; }
+    .christmas-tree-right { display: none; }
+    .christmas-gifts { bottom: 10px; font-size: 1.35rem; }
+    .christmas-gifts-left { left: 42px; }
+    .christmas-gifts-right { right: 18px; }
+    .christmas-santa { right: 86px; font-size: 2.8rem; }
+    .christmas-deer { bottom: 18px; font-size: 3.2rem; }
+    .christmas-deer-left { left: 128px; }
+    .christmas-deer-right { right: 38px; }
+    .christmas-snowman { display: none; }
+}

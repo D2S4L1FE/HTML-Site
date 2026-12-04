@@ -7,6 +7,7 @@
 const ADMIN_EMAIL = 'adesanya.adegbemi@gmail.com';
 const FREE_QUESTION_LIMIT = 10;
 const SECONDS_PER_QUESTION = 0;
+const QUESTION_COUNT_OPTIONS = [10, 20, 30, 40, 50];
 const TRIAL_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 const EXAM_STANDARD_LABELS = {
   year6: 'Year 6',
@@ -546,11 +547,17 @@ function updateQuestionCountOptions() {
     questionBankNote.hidden = true;
     return;
   }
-  const availableCounts = pool.length >= 100
-    ? [20, 30, 40, 50, 100]
-    : pool.length >= 50
-      ? [20, 30, 40, 50]
-      : [Math.min(pool.length, 10), Math.min(pool.length, 20)].filter((count, index, counts) => count > 0 && counts.indexOf(count) === index);
+  const uniqueQuestionCount = new Set(pool.map((item) => `${item.category}::${item.question}`)).size;
+  const availableCounts = QUESTION_COUNT_OPTIONS.filter((count) => count <= uniqueQuestionCount);
+  if (!availableCounts.length) {
+    questionCountSelect.replaceChildren(new Option('At least 10 unique questions required', '', true, true));
+    questionCountSelect.disabled = true;
+    setupQuestionSummary.textContent = 'Not enough questions';
+    updateRoundTimeDisplay(0);
+    questionBankNote.hidden = false;
+    questionBankNote.textContent = `${uniqueQuestionCount} ${getSubjectLabel(subject)} questions are available; at least 10 unique questions are needed to start practice.`;
+    return;
+  }
   questionCountSelect.replaceChildren(...availableCounts.map((count) => new Option(`${count} questions`, String(count))));
   const nextValue = availableCounts.includes(previousCount) ? String(previousCount) : String(availableCounts[0]);
   questionCountSelect.value = nextValue;
@@ -559,7 +566,7 @@ function updateQuestionCountOptions() {
   updateRoundTimeDisplay(Number(nextValue));
   questionBankNote.hidden = false;
   const selectedLevel = EXAM_STANDARD_LABELS[standard] || 'Class level';
-  questionBankNote.textContent = `${pool.length} ${getSubjectLabel(subject)} questions available for ${selectedLevel} difficulty. Questions are matched to JSS, SS, or Year-level learning.`;
+  questionBankNote.textContent = `${uniqueQuestionCount} ${getSubjectLabel(subject)} questions available for ${selectedLevel} difficulty. Questions are matched to JSS, SS, or Year-level learning.`;
 }
 
 function updateDepartmentSubjects() {

@@ -14,11 +14,13 @@
   <link rel="icon" href="icons/app-icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/app-icon.svg">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../seasonal-theme.css">
   <script src="exam-extractor/question-bank.generated.js" defer></script>
   <script src="question-bank/imported-subject-bank.js" defer></script>
   <script src="script.js" defer></script>
+  <script src="../seasonal-theme.js" defer></script>
 </head>
-<body>
+<body data-app="distinct-youngsters">
   <main class="app-shell">
     <header class="topbar">
       <a class="brand" href="#home" aria-label="Distinct Youngsters home">
@@ -33,6 +35,7 @@
       </button>
     </header>
     <p class="install-status" id="install-status" role="status" aria-live="polite" hidden></p>
+    <p class="seasonal-indicator" aria-live="polite"><span class="seasonal-indicator-icon" aria-hidden="true"></span><span class="seasonal-indicator-label"></span></p>
 
     <section class="quiz-card" aria-labelledby="page-title">
       <div class="decor decor-one" aria-hidden="true">✳</div>
