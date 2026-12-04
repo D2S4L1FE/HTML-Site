@@ -1,4 +1,5 @@
 (() => {
+    const treePhotoUrl = new URL('christmas-tree.jpg', document.currentScript.src).href;
     const background = document.createElement('div');
     background.className = 'seasonal-background';
     background.setAttribute('aria-hidden', 'true');
@@ -6,7 +7,6 @@
     christmasObjects.className = 'christmas-objects';
     [
         ['christmas-sleigh', '🛷🎅🦌🦌'],
-        ['christmas-tree christmas-tree-left', '🎄'],
         ['christmas-tree christmas-tree-right', '🎄'],
         ['christmas-gifts christmas-gifts-left', '🎁🎁🎁'],
         ['christmas-gifts christmas-gifts-right', '🎁🎁🎁'],
@@ -18,7 +18,10 @@
         const object = document.createElement('span');
         object.className = className;
         if (className.includes('christmas-tree')) {
-            object.innerHTML = `<img src="https://images.unsplash.com/photo-1543589077-47d81606c1bf?auto=format&fit=crop&w=700&q=88" alt="A classic decorated Christmas tree with red, gold, green ornaments and warm lights">`;
+            const image = document.createElement('img');
+            image.src = treePhotoUrl;
+            image.alt = 'A full decorated Christmas tree glowing with warm lights';
+            object.append(image);
         } else {
             object.textContent = symbol;
         }
@@ -26,6 +29,13 @@
     });
     background.append(christmasObjects);
     document.body.append(background);
+    const photoCredit = document.createElement('a');
+    photoCredit.className = 'christmas-photo-credit';
+    photoCredit.href = 'https://commons.wikimedia.org/wiki/File:Decorated_Christmas_tree.jpg';
+    photoCredit.target = '_blank';
+    photoCredit.rel = 'noopener noreferrer';
+    photoCredit.textContent = 'Tree photo: RandompersonSWE / Wikimedia Commons (CC BY-SA 4.0)';
+    document.body.append(photoCredit);
 
     const seasons = [
         { name: 'winter', icon: '❄', mood: 'A season for quiet growth' },

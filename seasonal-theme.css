@@ -261,27 +261,59 @@
 .christmas-tree {
     position: absolute;
     bottom: 54px;
-    width: clamp(190px, 19vw, 290px);
-    height: clamp(250px, 31vw, 430px);
-    filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .32));
-    animation: christmas-tree-sway 3s ease-in-out infinite alternate;
+    width: clamp(190px, 20vw, 290px);
+    height: clamp(270px, 34vw, 410px);
+    animation: live-tree-float 4.2s ease-in-out infinite;
+}
+
+.christmas-tree::before {
+    position: absolute;
+    z-index: -1;
+    inset: -14%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(255, 224, 120, .58), rgba(255, 194, 69, .2) 38%, transparent 72%);
+    content: '';
+    animation: tree-photo-glow 1.8s ease-in-out infinite alternate;
 }
 
 .christmas-tree img {
+    position: relative;
     width: 100%;
     height: 100%;
     display: block;
     object-fit: cover;
-    object-position: center;
-    border: 5px solid rgba(255, 250, 226, .86);
-    border-radius: 48% 48% 18px 18px;
-    box-shadow:
-        0 0 24px rgba(255, 211, 105, .9),
-        inset 0 0 0 2px rgba(255, 255, 255, .25);
+    border: 2px solid rgba(255, 244, 202, .75);
+    border-radius: 18px;
+    filter: brightness(1.2) saturate(1.12) contrast(1.06)
+        drop-shadow(0 0 14px rgba(255, 218, 112, .78))
+        drop-shadow(0 12px 18px rgba(0, 0, 0, .36));
+    animation: tree-photo-lights 1.6s ease-in-out infinite alternate;
 }
 
-.christmas-tree-left { left: clamp(8px, 3vw, 48px); }
 .christmas-tree-right { right: clamp(8px, 3vw, 48px); animation-delay: -1.5s; }
+
+.christmas-photo-credit {
+    position: fixed;
+    z-index: 5;
+    bottom: 2px;
+    left: 50%;
+    display: none;
+    max-width: calc(100vw - 24px);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #fff8df;
+    background: rgba(5, 17, 26, .76);
+    font-size: 9px;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-shadow: 0 1px 3px #000;
+    transform: translateX(-50%);
+    pointer-events: auto;
+}
+
+:root[data-season="winter"] .christmas-photo-credit { display: block; }
 
 .christmas-gifts {
     position: absolute;
@@ -390,6 +422,21 @@ body[data-app="distinct-youngsters"] > :not(.seasonal-background) {
     50% { transform: translateY(-8px); }
 }
 
+@keyframes live-tree-float {
+    0%, 100% { transform: translateY(0) rotate(-1.2deg) scale(1); }
+    50% { transform: translateY(-12px) rotate(1.2deg) scale(1.018); }
+}
+
+@keyframes tree-photo-glow {
+    from { opacity: .68; transform: scale(.94); }
+    to { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes tree-photo-lights {
+    from { filter: brightness(1.15) saturate(1.12) contrast(1.06) drop-shadow(0 0 12px rgba(255, 218, 112, .72)) drop-shadow(0 12px 18px rgba(0, 0, 0, .36)); }
+    to { filter: brightness(1.34) saturate(1.18) contrast(1.08) drop-shadow(0 0 24px rgba(255, 230, 150, .98)) drop-shadow(0 12px 18px rgba(0, 0, 0, .36)); }
+}
+
 @keyframes christmas-deer-walk {
     from { transform: translateX(-5px) rotate(-2deg); }
     to { transform: translateX(5px) rotate(2deg); }
@@ -404,12 +451,14 @@ body[data-app="distinct-youngsters"] > :not(.seasonal-background) {
     .christmas-tree,
     .christmas-santa,
     .christmas-deer,
-    .christmas-snowman { animation: none; }
+    .christmas-snowman,
+    .christmas-tree,
+    .christmas-tree::before,
+    .christmas-tree img { animation: none; }
 }
 
 @media (max-width: 640px) {
-    .christmas-tree { bottom: 38px; width: 130px; height: 190px; opacity: .92; }
-    .christmas-tree-right { display: none; }
+    .christmas-tree { bottom: 38px; width: 120px; height: 170px; opacity: .96; }
     .christmas-gifts { bottom: 10px; font-size: 1.35rem; }
     .christmas-gifts-left { left: 42px; }
     .christmas-gifts-right { right: 18px; }
