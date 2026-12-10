@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 const CACHE_NAME = 'you-matter-v33';
+=======
+const CACHE_NAME = 'you-matter-v32';
+>>>>>>> 719a105b2a2a12b77774812a87c39ab863217d3b
 const APP_FILES = [
   './',
   './index.html',
