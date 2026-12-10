@@ -25,7 +25,7 @@ After the first online visit, the app shell and all three JSS 1 question-and-ans
 - Available subjects include Mathematics, Integrated Science, English Language, Physics, Chemistry, Biology, Further Mathematics, Agricultural Science, Computer Studies / ICT, Geography, Economics, Commerce, Financial Accounting, Business Studies, Marketing, Office Practice, Literature in English, Government, History, Civic Education, and Religious Studies (CRS / IRS)
 - Required candidate name, age, class, subject, and question-count details
 - Class-level difficulty selector: Year 6–12, JSS 1–3, or SS 1–3
-- Every subject offers question counts supported by its available bank
+- Every subject offers 10- or 20-question quizzes when its available bank supports them; quizzes are capped at 20 questions
 - Dark high-contrast interface with navy, electric blue, and yellow accents
 - No per-question countdown is enabled in the current configuration
 - Installable Progressive Web App (PWA) for offline quiz access after the first online installation

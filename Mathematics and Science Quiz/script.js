@@ -6,8 +6,9 @@
 };
 const ADMIN_EMAIL = 'adesanya.adegbemi@gmail.com';
 const FREE_QUESTION_LIMIT = 10;
+const MAX_QUESTIONS_PER_QUIZ = 20;
 const SECONDS_PER_QUESTION = 0;
-const QUESTION_COUNT_OPTIONS = [10, 20, 30, 40, 50];
+const QUESTION_COUNT_OPTIONS = [10, 20];
 const TRIAL_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 const EXAM_STANDARD_LABELS = {
   year6: 'Year 6',
@@ -548,7 +549,7 @@ function updateQuestionCountOptions() {
     return;
   }
   const uniqueQuestionCount = new Set(pool.map((item) => `${item.category}::${item.question}`)).size;
-  const availableCounts = QUESTION_COUNT_OPTIONS.filter((count) => count <= uniqueQuestionCount);
+  const availableCounts = QUESTION_COUNT_OPTIONS.filter((count) => count <= uniqueQuestionCount && count <= MAX_QUESTIONS_PER_QUIZ);
   if (!availableCounts.length) {
     questionCountSelect.replaceChildren(new Option('At least 10 unique questions required', '', true, true));
     questionCountSelect.disabled = true;
@@ -970,7 +971,12 @@ async function startQuiz(event) {
 
   const accessState = getStoredAccess(candidate.email);
   quizDifficultyLevel = candidate.examStandard;
-  const requestedCount = Number(questionCountSelect.value) || 20;
+  const requestedCount = Number(questionCountSelect.value);
+  if (!Number.isInteger(requestedCount) || requestedCount < 1 || requestedCount > MAX_QUESTIONS_PER_QUIZ) {
+    participantRegistrationStatus.hidden = false;
+    participantRegistrationStatus.textContent = `Please select no more than ${MAX_QUESTIONS_PER_QUIZ} questions.`;
+    return;
+  }
   requestedRoundCount = requestedCount;
   const selectedSubject = subjectSelect.value;
   const subjectPool = getQuestionPoolForDifficulty(selectedSubject, quizDifficultyLevel);
