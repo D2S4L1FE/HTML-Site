@@ -10,10 +10,10 @@ const FULL_ACCESS_EMAILS = [
   'yayarukayatayobami@gmail.com',
   'sofiyahtemitope9@gmail.com',
 ];
-const FREE_QUESTION_LIMIT = 10;
-const MAX_QUESTIONS_PER_QUIZ = 20;
+const FREE_QUESTION_LIMIT = 20;
+const MAX_QUESTIONS_PER_QUIZ = 50;
 const SECONDS_PER_QUESTION = 0;
-const QUESTION_COUNT_OPTIONS = [10, 20];
+const QUESTION_COUNT_OPTIONS = [20, 50];
 const TRIAL_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 const EXAM_STANDARD_LABELS = {
   year6: 'Year 6',
@@ -556,12 +556,12 @@ function updateQuestionCountOptions() {
   const uniqueQuestionCount = new Set(pool.map((item) => `${item.category}::${item.question}`)).size;
   const availableCounts = QUESTION_COUNT_OPTIONS.filter((count) => count <= uniqueQuestionCount && count <= MAX_QUESTIONS_PER_QUIZ);
   if (!availableCounts.length) {
-    questionCountSelect.replaceChildren(new Option('At least 10 unique questions required', '', true, true));
+    questionCountSelect.replaceChildren(new Option('At least 20 unique questions required', '', true, true));
     questionCountSelect.disabled = true;
     setupQuestionSummary.textContent = 'Not enough questions';
     updateRoundTimeDisplay(0);
     questionBankNote.hidden = false;
-    questionBankNote.textContent = `${uniqueQuestionCount} ${getSubjectLabel(subject)} questions are available; at least 10 unique questions are needed to start practice.`;
+    questionBankNote.textContent = `${uniqueQuestionCount} ${getSubjectLabel(subject)} questions are available; at least 20 unique questions are needed to start practice.`;
     return;
   }
   questionCountSelect.replaceChildren(...availableCounts.map((count) => new Option(`${count} questions`, String(count))));
@@ -707,12 +707,12 @@ function updateTrialStatus(email) {
   }
   const expiresAt = getTrialExpiry(access);
   if (expiresAt === null) {
-    trialStatus.textContent = 'Your 7-day full-access trial starts with your first quiz. After it ends, every selected round is limited to 10 questions.';
+    trialStatus.textContent = 'Your 7-day full-access trial starts with your first quiz. After it ends, every selected round is limited to 20 questions.';
   } else if (Date.now() < expiresAt) {
     const date = new Date(expiresAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-    trialStatus.textContent = `Your 7-day full-access trial ends ${date}. After that, each selected round is limited to 10 questions.`;
+    trialStatus.textContent = `Your 7-day full-access trial ends ${date}. After that, each selected round is limited to 20 questions.`;
   } else {
-    trialStatus.textContent = 'Your free week has ended. Each selected round is limited to 10 questions. Request full access to continue beyond 10.';
+    trialStatus.textContent = 'Your free week has ended. Each selected round is limited to 20 questions. Request full access to continue beyond 20.';
   }
 }
 
