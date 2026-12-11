@@ -5,6 +5,11 @@
   activeEmail: 'distinct-youngsters-active-email',
 };
 const ADMIN_EMAIL = 'adesanya.adegbemi@gmail.com';
+const FULL_ACCESS_EMAILS = [
+  'fehintolaafusat787@gmail.com',
+  'yayarukayatayobami@gmail.com',
+  'sofiyahtemitope9@gmail.com',
+];
 const FREE_QUESTION_LIMIT = 10;
 const MAX_QUESTIONS_PER_QUIZ = 20;
 const SECONDS_PER_QUESTION = 0;
@@ -587,6 +592,9 @@ function getStoredAccess(email) {
   let all = {};
   try { all = raw ? JSON.parse(raw) : {}; } catch { all = {}; }
   const key = String(email || '').trim().toLowerCase();
+  if (key && FULL_ACCESS_EMAILS.includes(key)) {
+    return { ...all[key], approved: true, plan: 'full', email: key };
+  }
   return key ? (all[key] || { approved: false, plan: 'trial', attempts: 0, email: key }) : { approved: false, plan: 'trial', attempts: 0, email: '' };
 }
 
@@ -595,7 +603,8 @@ function setStoredAccess(email, data) {
   let all = {};
   try { all = raw ? JSON.parse(raw) : {}; } catch { all = {}; }
   const key = String(email || '').trim().toLowerCase();
-  all[key] = { ...getStoredAccess(key), ...data, email: key, updatedAt: new Date().toISOString() };
+  const fullAccess = key && FULL_ACCESS_EMAILS.includes(key);
+  all[key] = { ...getStoredAccess(key), ...data, ...(fullAccess ? { approved: true, plan: 'full' } : {}), email: key, updatedAt: new Date().toISOString() };
   window.localStorage.setItem(STORAGE_KEYS.access, JSON.stringify(all));
   return all[key];
 }
