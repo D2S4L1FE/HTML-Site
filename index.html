@@ -142,11 +142,40 @@
       box-shadow: 0 18px 48px rgba(23, 63, 58, .08);
     }
     .riddle-heading { text-align: center; }
-    .riddle-heading h2 {
+    .riddle-toggle {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
       margin: 10px 0;
-      font-size: clamp(1.8rem, 5vw, 2.7rem);
-      letter-spacing: -.035em;
+      border: 0;
+      padding: 4px;
+      color: var(--ink);
+      background: transparent;
+      cursor: pointer;
     }
+    .riddle-toggle-label {
+      font-family: "Fraunces", serif;
+      font-size: clamp(1.8rem, 5vw, 2.7rem);
+      font-weight: 600;
+      letter-spacing: -.035em;
+      line-height: 1.12;
+    }
+    .riddle-toggle-icon {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--moss);
+      background: #e6f0e8;
+      font-size: 1.2rem;
+      transition: transform .2s ease;
+    }
+    .riddle-toggle[aria-expanded="true"] .riddle-toggle-icon { transform: rotate(45deg); }
+    .riddle-toggle:focus-visible, .riddle-category:focus-visible, .riddle-button:focus-visible { outline: 3px solid #e9a44f; outline-offset: 3px; }
     .riddle-heading p:last-child { margin: 0; color: var(--muted); }
     .riddle-categories {
       display: grid;
@@ -264,47 +293,52 @@
       </div>
       <p class="footnote">You can start with either experience. <a href="privacy.html">Read the privacy details</a>.</p>
     </section>
-    <section class="riddle-hub" aria-labelledby="riddle-hub-title">
+    <section class="riddle-hub" aria-labelledby="riddle-toggle">
       <header class="riddle-heading">
         <p class="eyebrow">Think · learn · grow</p>
-        <h2 id="riddle-hub-title">Explore <span id="riddle-total">100+</span> riddles</h2>
-        <p>Choose a path, pick a riddle, and answer one at a time.</p>
+        <button class="riddle-toggle" id="riddle-toggle" type="button" aria-expanded="false" aria-controls="riddle-content">
+          <span class="riddle-toggle-label">Explore <span id="riddle-total">100+</span> riddles</span>
+          <span class="riddle-toggle-icon" aria-hidden="true">+</span>
+        </button>
+        <p>Open to choose a category and solve one riddle at a time.</p>
       </header>
-      <div class="riddle-categories" id="riddle-categories">
-        <button class="riddle-category" type="button" data-riddle-category="academic" aria-controls="riddle-workspace" aria-expanded="false">
-          <strong>Academic</strong><span>School subjects and smart facts</span>
-        </button>
-        <button class="riddle-category" type="button" data-riddle-category="morals" aria-controls="riddle-workspace" aria-expanded="false">
-          <strong>Good morals</strong><span>Kind choices and thoughtful values</span>
-        </button>
-        <button class="riddle-category" type="button" data-riddle-category="mental" aria-controls="riddle-workspace" aria-expanded="false">
-          <strong>Mental</strong><span>Logic, patterns, and wordplay</span>
-        </button>
-      </div>
-      <div class="riddle-workspace" id="riddle-workspace" hidden>
-        <div class="riddle-picker" id="riddle-picker" hidden>
-          <button class="riddle-button secondary riddle-picker-back" id="riddle-back-categories" type="button">← All categories</button>
-          <h3 id="riddle-category-title"></h3>
-          <p id="riddle-category-count"></p>
-          <label for="riddle-selector">Choose a riddle</label>
-          <div class="riddle-select-row">
-            <select id="riddle-selector"></select>
-            <button class="riddle-button" id="riddle-open" type="button">Open riddle</button>
-          </div>
+      <div id="riddle-content" hidden>
+        <div class="riddle-categories" id="riddle-categories">
+          <button class="riddle-category" type="button" data-riddle-category="academic" aria-controls="riddle-workspace" aria-expanded="false">
+            <strong>Academic</strong><span>School subjects and smart facts</span>
+          </button>
+          <button class="riddle-category" type="button" data-riddle-category="morals" aria-controls="riddle-workspace" aria-expanded="false">
+            <strong>Morals</strong><span>Kind choices and thoughtful values</span>
+          </button>
+          <button class="riddle-category" type="button" data-riddle-category="mental" aria-controls="riddle-workspace" aria-expanded="false">
+            <strong>Mental</strong><span>Logic, patterns, and wordplay</span>
+          </button>
         </div>
-        <div class="riddle-current" id="riddle-current" hidden>
-          <p class="riddle-progress" id="riddle-progress"></p>
-          <h3 id="riddle-question"></h3>
-          <form class="riddle-answer-form" id="riddle-answer-form">
-            <label for="riddle-answer">Your answer</label>
-            <textarea id="riddle-answer" name="answer" maxlength="500" required placeholder="Write your answer here"></textarea>
-            <button class="riddle-button" id="riddle-check" type="submit">Check answer</button>
-          </form>
-          <p class="riddle-feedback" id="riddle-feedback" role="status" aria-live="polite" hidden></p>
-          <div class="riddle-navigation">
-            <button class="riddle-button secondary" id="riddle-previous" type="button">← Previous</button>
-            <button class="riddle-button secondary" id="riddle-choose-another" type="button">Choose a riddle</button>
-            <button class="riddle-button" id="riddle-next" type="button" disabled>Next riddle →</button>
+        <div class="riddle-workspace" id="riddle-workspace" hidden>
+          <div class="riddle-picker" id="riddle-picker" hidden>
+            <button class="riddle-button secondary riddle-picker-back" id="riddle-back-categories" type="button">← All categories</button>
+            <h3 id="riddle-category-title"></h3>
+            <p id="riddle-category-count"></p>
+            <label for="riddle-selector">Choose a riddle</label>
+            <div class="riddle-select-row">
+              <select id="riddle-selector"></select>
+              <button class="riddle-button" id="riddle-open" type="button">Open riddle</button>
+            </div>
+          </div>
+          <div class="riddle-current" id="riddle-current" hidden>
+            <p class="riddle-progress" id="riddle-progress"></p>
+            <h3 id="riddle-question"></h3>
+            <form class="riddle-answer-form" id="riddle-answer-form">
+              <label for="riddle-answer">Your answer</label>
+              <textarea id="riddle-answer" name="answer" maxlength="500" required placeholder="Write your answer here"></textarea>
+              <button class="riddle-button" id="riddle-check" type="submit">Check answer</button>
+            </form>
+            <p class="riddle-feedback" id="riddle-feedback" role="status" aria-live="polite" hidden></p>
+            <div class="riddle-navigation">
+              <button class="riddle-button secondary" id="riddle-previous" type="button">← Previous</button>
+              <button class="riddle-button secondary" id="riddle-choose-another" type="button">Choose a riddle</button>
+              <button class="riddle-button" id="riddle-next" type="button" disabled>Next riddle →</button>
+            </div>
           </div>
         </div>
       </div>

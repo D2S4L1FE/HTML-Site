@@ -125,6 +125,8 @@ const totalRiddles = Object.values(riddleBank).reduce((total, riddles) => total 
 if (totalRiddles <= 100) throw new Error(`The riddle collection must contain more than 100 riddles; found ${totalRiddles}.`);
 
 const categoryButtons = document.querySelectorAll('[data-riddle-category]');
+const riddleToggle = document.querySelector('#riddle-toggle');
+const riddleContent = document.querySelector('#riddle-content');
 const categoryPicker = document.querySelector('#riddle-categories');
 const workspace = document.querySelector('#riddle-workspace');
 const picker = document.querySelector('#riddle-picker');
@@ -222,6 +224,22 @@ categoryButtons.forEach((button) => {
   if (!riddles) throw new Error(`Unknown riddle category: ${button.dataset.riddleCategory}.`);
   button.querySelector('span').textContent = `${riddles.length} riddles · ${button.querySelector('span').textContent}`;
   button.addEventListener('click', () => showCategory(button.dataset.riddleCategory));
+});
+
+riddleToggle.addEventListener('click', () => {
+  const isExpanded = riddleToggle.getAttribute('aria-expanded') === 'true';
+  riddleToggle.setAttribute('aria-expanded', String(!isExpanded));
+  riddleContent.hidden = isExpanded;
+
+  if (isExpanded) {
+    riddleToggle.focus();
+  } else if (workspace.hidden) {
+    categoryButtons[0]?.focus();
+  } else if (!currentRiddle.hidden) {
+    (hasAnswered ? nextButton : answerInput).focus();
+  } else {
+    selector.focus();
+  }
 });
 
 document.querySelector('#riddle-open').addEventListener('click', () => {
