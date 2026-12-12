@@ -338,6 +338,8 @@ const startButton = document.querySelector('#start-button');
 const participantRegistrationForm = document.querySelector('#participant-registration-form');
 const participantRegistrationStatus = document.querySelector('#participant-registration-status');
 const participantEmailFallback = document.querySelector('#participant-email-fallback');
+const participantEmailConsent = document.querySelector('#participant-email-consent');
+const participantEmailConsentLabel = document.querySelector('#participant-email-consent-label');
 const quizPanel = document.querySelector('#quiz-panel');
 const resultPanel = document.querySelector('#result-panel');
 const candidateNameInput = document.querySelector('#candidate-name');
@@ -611,6 +613,14 @@ function getStoredAccess(email) {
   return key ? (all[key] || { approved: false, plan: 'trial', attempts: 0, email: key }) : { approved: false, plan: 'trial', attempts: 0, email: '' };
 }
 
+function updateParticipantConsent(email) {
+  const access = getStoredAccess(email);
+  const consentAlreadyGiven = Boolean(access.participantConsentGivenAt || access.participantDetailsForwardedAt);
+  if (!consentAlreadyGiven || participantEmailConsent.required) participantEmailConsent.checked = false;
+  participantEmailConsent.required = !consentAlreadyGiven;
+  participantEmailConsentLabel.hidden = consentAlreadyGiven;
+}
+
 function setStoredAccess(email, data) {
   const raw = window.localStorage.getItem(STORAGE_KEYS.access);
   let all = {};
@@ -686,6 +696,7 @@ function restoreParticipantProfile(profile) {
   candidateAgeInput.value = profile.age || '';
   candidateClassInput.value = profile.className || '';
   candidateEmailInput.value = profile.email || '';
+  updateParticipantConsent(profile.email);
   examStandardSelect.value = profile.examStandard || '';
   departmentSelect.value = profile.departmentValue || '';
   updateDepartmentSubjects();
@@ -785,6 +796,7 @@ function initialiseProfileControls() {
   createProfileButton.addEventListener('click', () => {
     signInPanel.hidden = true;
     setupPanel.hidden = false;
+    updateParticipantConsent(candidateEmailInput.value.trim());
     updateTrialStatus(candidateEmailInput.value.trim());
     candidateNameInput.focus({ preventScroll: true });
   });
@@ -977,6 +989,7 @@ async function startQuiz(event) {
     candidateEmailInput.reportValidity();
     return;
   }
+  updateParticipantConsent(participantEmail);
   if (!setupPanel.reportValidity()) return;
   await curriculumBankReady;
 
@@ -1012,6 +1025,10 @@ async function startQuiz(event) {
     participantRegistrationStatus.hidden = false;
     participantRegistrationStatus.textContent = `Only ${availableCount} questions are available for ${getSubjectLabel(selectedSubject)}. Please select an offered question count.`;
     return;
+  }
+  if (participantEmailConsent.checked && !accessState.participantConsentGivenAt && !accessState.participantDetailsForwardedAt) {
+    setStoredAccess(candidate.email, { participantConsentGivenAt: new Date().toISOString() });
+    updateParticipantConsent(candidate.email);
   }
   trialAttemptStart = Number(accessState.attempts || 0);
   let currentAccess = accessState;
@@ -1237,6 +1254,7 @@ examStandardSelect.addEventListener('change', () => {
 candidateAgeInput.addEventListener('input', updateDifficultyHint);
 candidateClassInput.addEventListener('input', updateDifficultyHint);
 candidateEmailInput.addEventListener('change', () => {
+  updateParticipantConsent(candidateEmailInput.value.trim());
   updateTrialStatus(candidateEmailInput.value.trim());
   updateQuestionCountOptions();
   updateRoundTimeDisplay();
