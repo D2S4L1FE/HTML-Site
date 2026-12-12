@@ -39,7 +39,7 @@ After the first online visit, the app shell and all three JSS 1 question-and-ans
 - With participant consent (and parent/guardian approval for participants under 18), the participant's name and email are sent to the administrator through FormSubmit on their first quiz. If automatic delivery fails, the page provides an email-app fallback.
 - No external libraries or runtime dependencies
 
-**Question-bank content status:** The three Nigeria JSS 1 sets are working drafts and should be checked against the applicable school scheme of work before formal assessment use. The WAEC, NECO, JAMB/UTME, and GCSE tracks continue to use their existing exam-style banks; other subjects continue to use built-in samples unless a rights-cleared subject bank is imported. The interface identifies which bank is connected.
+**Question-bank content status:** Subject practice banks contain original questions and should be checked against the applicable school scheme of work before formal assessment use. The three Nigeria JSS 1 curriculum sets remain working drafts. WAEC, NECO, JAMB/UTME, and GCSE tracks continue to use their existing exam-style banks, which are not official examination papers.
 
 ## Exam question sources
 
