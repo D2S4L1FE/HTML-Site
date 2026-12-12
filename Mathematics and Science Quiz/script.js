@@ -3,6 +3,7 @@
   records: 'distinct-youngsters-records',
   profiles: 'distinct-youngsters-profiles',
   activeEmail: 'distinct-youngsters-active-email',
+  dailyPractice: 'distinct-youngsters-daily-practice',
 };
 const ADMIN_EMAIL = 'adesanya.adegbemi@gmail.com';
 const FULL_ACCESS_EMAILS = [
@@ -340,6 +341,8 @@ const participantRegistrationStatus = document.querySelector('#participant-regis
 const participantEmailFallback = document.querySelector('#participant-email-fallback');
 const participantEmailConsent = document.querySelector('#participant-email-consent');
 const participantEmailConsentLabel = document.querySelector('#participant-email-consent-label');
+const dailyPracticeButtons = document.querySelectorAll('[data-daily-practice]');
+const dailyPracticeStatusElements = document.querySelectorAll('[data-daily-status]');
 const quizPanel = document.querySelector('#quiz-panel');
 const resultPanel = document.querySelector('#result-panel');
 const candidateNameInput = document.querySelector('#candidate-name');
@@ -374,8 +377,10 @@ const resultTitle = document.querySelector('#result-title');
 const resultPercentage = document.querySelector('#result-percentage');
 const resultScore = document.querySelector('#result-score');
 const resultMessage = document.querySelector('#result-message');
+const resultRecommendation = document.querySelector('#result-recommendation');
 const resultBadge = document.querySelector('#result-badge');
 const restartButton = document.querySelector('#restart-button');
+const createProfileFromResultButton = document.querySelector('#create-profile-from-result');
 const installButton = document.querySelector('#install-button');
 const installStatus = document.querySelector('#install-status');
 const signOutButton = document.querySelector('#sign-out-button');
@@ -398,6 +403,7 @@ let curriculumBankLoaded = false;
 let curriculumBankLoadError = false;
 let curriculumBankReady = Promise.resolve();
 let answerHistory = [];
+let guestReturnToSetup = false;
 
 function shuffle(items) {
   const cloned = [...items];
@@ -549,6 +555,94 @@ function buildQuestionSet(subject, count, difficultyLevel = 'jss1') {
   return shuffle(getUniqueQuestions(pool)).slice(0, count);
 }
 
+function getLocalDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function getDailyPracticeState() {
+  const raw = window.localStorage.getItem(STORAGE_KEYS.dailyPractice);
+  if (!raw) return { lastCompletedDate: '', streak: 0, bestPercent: 0, lastPercent: 0, recommendedTopic: '' };
+  let state;
+  try {
+    state = JSON.parse(raw);
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    console.warn('Saved daily practice data is invalid and will be reset.', error);
+    return { lastCompletedDate: '', streak: 0, bestPercent: 0, lastPercent: 0, recommendedTopic: '' };
+  }
+  if (!state || typeof state !== 'object' || Array.isArray(state)) {
+    return { lastCompletedDate: '', streak: 0, bestPercent: 0, lastPercent: 0, recommendedTopic: '' };
+  }
+  return {
+    lastCompletedDate: typeof state.lastCompletedDate === 'string' ? state.lastCompletedDate : '',
+    streak: Number.isSafeInteger(state.streak) && state.streak > 0 ? state.streak : 0,
+    bestPercent: Number.isFinite(state.bestPercent) ? state.bestPercent : 0,
+    lastPercent: Number.isFinite(state.lastPercent) ? state.lastPercent : 0,
+    recommendedTopic: typeof state.recommendedTopic === 'string' ? state.recommendedTopic : '',
+  };
+}
+
+function hashPracticeKey(value) {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash = Math.imul(hash ^ value.charCodeAt(index), 16777619);
+  }
+  return hash >>> 0;
+}
+
+function buildDailyPracticeQuestions() {
+  const dateKey = getLocalDateKey(new Date());
+  const usedQuestions = new Set();
+  return ['math', 'science', 'english'].map((subject) => {
+    const pool = getUniqueQuestions(getQuestionPoolForDifficulty(subject, 'jss1'));
+    if (!pool.length) throw new Error(`No daily practice questions are available for ${getSubjectLabel(subject)}.`);
+    const startIndex = hashPracticeKey(`${dateKey}:${subject}`) % pool.length;
+    for (let offset = 0; offset < pool.length; offset += 1) {
+      const question = pool[(startIndex + offset) % pool.length];
+      const key = String(question.question || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      if (key && !usedQuestions.has(key)) {
+        usedQuestions.add(key);
+        return { ...question, practiceSubject: getSubjectLabel(subject) };
+      }
+    }
+    throw new Error(`Could not build a unique daily practice round for ${getSubjectLabel(subject)}.`);
+  });
+}
+
+function setDailyPracticeStatus(message) {
+  dailyPracticeStatusElements.forEach((status) => {
+    status.textContent = message;
+    status.hidden = !message;
+  });
+}
+
+function updatePracticeDashboard(email = '') {
+  const daily = getDailyPracticeState();
+  const messages = [];
+  if (daily.lastCompletedDate) {
+    messages.push(`Daily streak: ${daily.streak} ${daily.streak === 1 ? 'day' : 'days'} · latest score: ${daily.lastPercent}% · best: ${daily.bestPercent}%.`);
+  } else {
+    messages.push('No daily round yet. Today’s three questions build a streak saved only on this device.');
+  }
+
+  const key = String(email || '').trim().toLowerCase();
+  if (key) {
+    const record = getStoredRecords().find((entry) => String(entry.email || '').trim().toLowerCase() === key);
+    if (record && Number(record.attempts) > 0) {
+      const scoreSummary = Number.isFinite(record.scorePercent) ? ` Latest completed score: ${record.scorePercent}%.` : '';
+      const nextTopic = record.recommendedTopic ? ` Suggested next: review ${record.recommendedTopic}.` : '';
+      messages.push(`${record.attempts} questions answered in your saved profile.${scoreSummary}${nextTopic}`);
+    }
+  }
+
+  document.querySelectorAll('[data-progress-summary]').forEach((summary) => {
+    summary.textContent = messages.join(' ');
+  });
+}
+
 function updateQuestionCountOptions() {
   const subject = subjectSelect.value;
   const standard = examStandardSelect.value;
@@ -672,6 +766,7 @@ function restoreActiveProfile() {
   setupPanel.hidden = false;
   setActiveProfile(email);
   updateTrialStatus(email);
+  updatePracticeDashboard(email);
 }
 
 function saveParticipantProfile(profile) {
@@ -791,6 +886,7 @@ function initialiseProfileControls() {
     setupPanel.hidden = false;
     signInStatus.hidden = true;
     updateTrialStatus(email);
+    updatePracticeDashboard(email);
     candidateNameInput.focus({ preventScroll: true });
    });
 
@@ -799,6 +895,7 @@ function initialiseProfileControls() {
     setupPanel.hidden = false;
     updateParticipantConsent(candidateEmailInput.value.trim());
     updateTrialStatus(candidateEmailInput.value.trim());
+    updatePracticeDashboard(candidateEmailInput.value.trim());
     candidateNameInput.focus({ preventScroll: true });
   });
 
@@ -831,10 +928,45 @@ function updateParticipantRecord(participant) {
     score: Number(participant.score || 0),
     lastUpdated: new Date().toISOString(),
   };
+  if (Number.isFinite(participant.scorePercent)) nextRecord.scorePercent = participant.scorePercent;
+  if (typeof participant.recommendedTopic === 'string') nextRecord.recommendedTopic = participant.recommendedTopic;
   const index = records.findIndex((entry) => String(entry.email || '').toLowerCase() === email);
   if (index >=  0) records[index] = { ...records[index], ...nextRecord };
      else records.push(nextRecord);
   saveStoredRecords(records);
+}
+
+function getRecommendedTopic() {
+  const incorrectTopics = new Map();
+  questions.forEach((question, index) => {
+    const answer = answerHistory[index];
+    if (!answer?.answered || answer.correct) return;
+    const topic = question.practiceSubject || question.category;
+    incorrectTopics.set(topic, (incorrectTopics.get(topic) || 0) + 1);
+  });
+  return [...incorrectTopics.entries()].sort((first, second) => second[1] - first[1])[0]?.[0] || '';
+}
+
+function saveDailyPracticeResult(percent, recommendedTopic) {
+  const today = getLocalDateKey(new Date());
+  const previousDate = new Date();
+  previousDate.setDate(previousDate.getDate() - 1);
+  const state = getDailyPracticeState();
+  const streak = state.lastCompletedDate === today
+    ? Math.max(1, state.streak)
+    : state.lastCompletedDate === getLocalDateKey(previousDate)
+      ? state.streak + 1
+      : 1;
+  const nextState = {
+    lastCompletedDate: today,
+    streak,
+    bestPercent: Math.max(state.bestPercent, percent),
+    lastPercent: percent,
+    recommendedTopic,
+  };
+  window.localStorage.setItem(STORAGE_KEYS.dailyPractice, JSON.stringify(nextState));
+  updatePracticeDashboard(window.localStorage.getItem(STORAGE_KEYS.activeEmail) || '');
+  return nextState;
 }
 
 function buildAccessRequestBody(details) {
@@ -1075,6 +1207,53 @@ async function startQuiz(event) {
   renderQuestion();
 }
 
+async function startDailyPractice() {
+  dailyPracticeButtons.forEach((button) => { button.disabled = true; });
+  setDailyPracticeStatus('');
+  try {
+    await curriculumBankReady;
+    questions = buildDailyPracticeQuestions();
+    candidate = {
+      name: 'Guest learner',
+      email: '',
+      age: '',
+      className: '',
+      examStandard: 'jss1',
+      examStandardLabel: 'Starter',
+      department: 'Daily practice',
+      subject: 'Maths, science and English',
+      isGuest: true,
+      isDailyChallenge: true,
+    };
+    guestReturnToSetup = !setupPanel.hidden;
+    quizDifficultyLevel = 'jss1';
+    trialAttemptStart = 0;
+    requestedRoundCount = questions.length;
+    trialLimitApplied = false;
+    questionIndex = 0;
+    score = 0;
+    answerHistory = [];
+    timeRemaining = 0;
+    participantRegistrationStatus.hidden = true;
+    participantEmailFallback.hidden = true;
+    resultRecommendation.hidden = true;
+    createProfileFromResultButton.hidden = true;
+    setupPanel.hidden = true;
+    signInPanel.hidden = true;
+    resultPanel.hidden = true;
+    quizPanel.hidden = false;
+    candidateSummary.textContent = 'Three questions · no account needed · review the explanation after each answer.';
+    quizDifficulty.textContent = 'DAILY MIX';
+    startTimer();
+    renderQuestion();
+  } catch (error) {
+    console.error('Could not start daily practice.', error);
+    setDailyPracticeStatus('Today’s challenge could not load. Check your connection and try again.');
+  } finally {
+    dailyPracticeButtons.forEach((button) => { button.disabled = false; });
+  }
+}
+
 function renderQuestion() {
   const current = questions[questionIndex];
   if (!current) {
@@ -1183,11 +1362,13 @@ function checkAnswer() {
   progressFill.style.width = `${((questionIndex + 1) / questions.length) * 100}%`;
 
   const attemptCount = questionIndex + 1;
-  const access = getStoredAccess(candidate.email);
-  if (!access.approved) {
-    const totalAttempts = trialAttemptStart + attemptCount;
-    setStoredAccess(candidate.email, { approved: false, plan: 'trial', attempts: totalAttempts });
-    updateParticipantRecord({ ...candidate, attempts: totalAttempts, score });
+  if (!candidate.isGuest) {
+    const access = getStoredAccess(candidate.email);
+    if (!access.approved) {
+      const totalAttempts = trialAttemptStart + attemptCount;
+      setStoredAccess(candidate.email, { approved: false, plan: 'trial', attempts: totalAttempts });
+      updateParticipantRecord({ ...candidate, attempts: totalAttempts, score });
+    }
   }
   if (trialLimitApplied && attemptCount >= questions.length) {
     nextButton.innerHTML = 'Unlock full access <span aria-hidden="true">→</span>';
@@ -1215,32 +1396,77 @@ function showResults(timeExpired = false) {
           : 'Every great learner starts with a question. Try again and build momentum.';
 
   resultTitle.textContent = title;
-  resultCandidate.textContent = `${candidate.name} · Age ${candidate.age} · ${candidate.className} · ${candidate.subject} · ${candidate.examStandardLabel}`;
+  resultCandidate.textContent = candidate.isGuest
+    ? 'Daily challenge · Maths, science and English'
+    : `${candidate.name} · Age ${candidate.age} · ${candidate.className} · ${candidate.subject} · ${candidate.examStandardLabel}`;
   resultPercentage.textContent = `${percent}%`;
   resultScore.textContent = `${score} out of ${questions.length} correct`;
   resultMessage.textContent = message;
   resultBadge.textContent = percent >= 70 ? '✦' : '♡';
+  const recommendedTopic = getRecommendedTopic();
+  const fallbackTopic = recommendedTopic || candidate.subject;
+  resultRecommendation.hidden = false;
+  createProfileFromResultButton.hidden = !candidate.isGuest || guestReturnToSetup;
 
   const completedQuestions = Math.min(questions.length, questionIndex + (answered && questionIndex < questions.length ? 1 : 0));
   const totalAttempts = trialAttemptStart + completedQuestions;
-  updateParticipantRecord({ ...candidate, attempts: totalAttempts, score });
-  const access = getStoredAccess(candidate.email);
-  if (!access.approved) {
-    setStoredAccess(candidate.email, { approved: false, plan: 'trial', attempts: totalAttempts });
+  if (candidate.isGuest) {
+    const dailyState = saveDailyPracticeResult(percent, recommendedTopic);
+    resultRecommendation.textContent = recommendedTopic
+      ? `You’re on a ${dailyState.streak}-day daily streak. Next, review ${recommendedTopic} and try another subject round.`
+      : `You’re on a ${dailyState.streak}-day daily streak. Great work—come back tomorrow for a fresh set of questions.`;
+    restartButton.textContent = 'Back to practice options';
+  } else {
+    updateParticipantRecord({
+      ...candidate,
+      attempts: totalAttempts,
+      score,
+      scorePercent: percent,
+      recommendedTopic,
+    });
+    const access = getStoredAccess(candidate.email);
+    if (!access.approved) {
+      setStoredAccess(candidate.email, { approved: false, plan: 'trial', attempts: totalAttempts });
+    }
+    resultRecommendation.textContent = percent < 70
+      ? `Suggested next step: review ${fallbackTopic}, then practise it again.`
+      : `Strong progress. Try another subject next, and use the explanations to reinforce what you know.`;
+    updatePracticeDashboard(candidate.email);
+    restartButton.innerHTML = 'Play again <span aria-hidden="true">↻</span>';
   }
 
   restartButton.focus({ preventScroll: true });
 }
 
 function restartQuiz() {
+  if (candidate?.isGuest) {
+    resultPanel.hidden = true;
+    quizPanel.hidden = true;
+    setupPanel.hidden = !guestReturnToSetup;
+    signInPanel.hidden = guestReturnToSetup;
+    createProfileFromResultButton.hidden = true;
+    candidate = null;
+    if (guestReturnToSetup) candidateNameInput.focus({ preventScroll: true });
+    else dailyPracticeButtons[0]?.focus({ preventScroll: true });
+    return;
+  }
   resultPanel.hidden = true;
   setupPanel.hidden = false;
   signInPanel.hidden = true;
   candidateNameInput.focus({ preventScroll: true });
 }
 
+createProfileFromResultButton.addEventListener('click', () => {
+  resultPanel.hidden = true;
+  signInPanel.hidden = false;
+  setupPanel.hidden = true;
+  candidate = null;
+  signInEmailInput.focus({ preventScroll: true });
+});
+
 setupPanel.addEventListener('submit', startQuiz);
 initialiseProfileControls();
+dailyPracticeButtons.forEach((button) => button.addEventListener('click', startDailyPractice));
 signOutButton.addEventListener('click', signOut);
 departmentSelect.addEventListener('change', updateDepartmentSubjects);
 subjectSelect.addEventListener('change', updateQuestionCountOptions);
@@ -1319,5 +1545,6 @@ updateDifficultyHint();
 updateDepartmentSubjects();
 curriculumBankReady = Promise.resolve();
 updateTrialStatus('');
+updatePracticeDashboard();
 initialiseAccessControls();
 restoreActiveProfile();

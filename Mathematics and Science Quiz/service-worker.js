@@ -1,9 +1,10 @@
-const CACHE_NAME = 'you-matter-v36';
+const CACHE_NAME = 'you-matter-v37';
 const APP_FILES = [
   './',
   './index.html',
   './D2S.html',
   './support.html',
+  '../privacy.html',
   './20250915_070503.jpg',
   './20251222_145605.jpg',
   './20251222_145714.jpg',

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#071426">
-  <meta name="description" content="You Matter, with Distinct Youngsters learning and quizzes on the opening screen.">
+  <meta name="theme-color" content="#14231d">
+  <meta name="description" content="Try a free daily three-question challenge, explore school subjects, and learn from clear answer explanations.">
   <meta name="apple-mobile-web-app-title" content="You Matter">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,6 +13,9 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/app-icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/app-icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="../seasonal-theme.css">
   <script src="exam-extractor/question-bank.generated.js" defer></script>
@@ -30,7 +33,7 @@
         <span class="brand-mark" aria-hidden="true">DY</span>
         <span>Distinct Youngsters<span class="brand-dot">.</span></span>
       </a>
-      <a class="you-matter-link" href="./D2S.html" aria-label="Open You Matter reflection page">You Matter</a>
+      <a class="you-matter-link" href="../index.html" aria-label="Open You Matter home page">You Matter</a>
       <span class="top-note"><span class="status-dot" aria-hidden="true"></span> A little learning goes a long way</span>
       <button class="session-button" id="sign-out-button" type="button" hidden>Sign out</button>
       <button class="install-button" id="install-button" type="button" aria-label="Install You Matter app">
@@ -44,14 +47,30 @@
       <div class="decor decor-one" aria-hidden="true">✳</div>
       <div class="decor decor-two" aria-hidden="true">＋</div>
       <div class="card-content">
-        <div class="eyebrow"><span class="eyebrow-icon" aria-hidden="true">✦</span> YOUR DAILY BRAIN BOOST</div>
-        <h1 id="page-title">Curiosity looks<br><span>good on you.</span></h1>
-        <p class="intro">Choose a question-bank track, department, and subject. Practise with multiple-choice questions and instant feedback.</p>
+        <div class="eyebrow"><span class="eyebrow-icon" aria-hidden="true">✦</span> LEARN ONE QUESTION AT A TIME</div>
+        <h1 id="page-title">Small practice.<br><span>Real progress.</span></h1>
+        <p class="intro">Try a quick challenge, then choose a subject for full practice. Every answer comes with an explanation.</p>
 
         <section class="sign-in-panel" id="sign-in-panel" aria-labelledby="sign-in-title">
-          <p class="eyebrow">WELCOME BACK</p>
-          <h2 id="sign-in-title">Sign in to your learner profile</h2>
-          <p class="difficulty-note">Use the email saved on this device to restore your details.</p>
+          <p class="eyebrow">START HERE</p>
+          <h2 id="sign-in-title">Try a quick challenge first</h2>
+          <p class="difficulty-note">Three mixed questions, no sign-in or email required.</p>
+          <div class="daily-practice-card">
+            <p class="daily-practice-summary" data-progress-summary>Build a local daily streak with a quick maths, science, and English challenge.</p>
+            <button class="button button-primary daily-practice-button" type="button" data-daily-practice>Try today’s 3-question challenge <span aria-hidden="true">→</span></button>
+            <p class="access-form-status" data-daily-status role="status" aria-live="polite" hidden></p>
+          </div>
+          <details class="question-preview">
+            <summary>Preview a question and explanation</summary>
+            <p><strong>Question:</strong> What is 7 × 8?</p>
+            <details>
+              <summary>Show the explanation</summary>
+              <p>Seven groups of eight make 56. The quiz shows a short explanation after each answer.</p>
+            </details>
+          </details>
+          <div class="profile-sign-in">
+            <h3>Already have a profile?</h3>
+            <p class="difficulty-note">Sign in to continue full subject practice on this device.</p>
           <form id="sign-in-form">
             <div class="form-field">
               <label class="field-label" for="sign-in-email">YOUR EMAIL</label>
@@ -61,12 +80,18 @@
           </form>
           <p class="access-form-status" id="sign-in-status" role="status" aria-live="polite" hidden></p>
           <button class="button profile-switch-button" id="create-profile-button" type="button">New participant? Create a profile</button>
-          <p class="profile-storage-note">Profiles are saved only in this browser on this device. This is profile recall, not password-protected account authentication.</p>
+          </div>
+          <p class="profile-storage-note">Daily streaks and profiles stay in this browser on this device. <a href="../privacy.html">See what is stored and shared.</a></p>
         </section>
 
         <form class="setup-panel" id="setup-panel" hidden>
           <button class="button profile-switch-button" id="switch-profile-button" type="button">Sign out / change learner</button>
           <p class="difficulty-note" id="trial-status" role="status" aria-live="polite"></p>
+          <div class="daily-practice-card">
+            <p class="daily-practice-summary" data-progress-summary>Daily practice and saved quiz progress appear here.</p>
+            <button class="button button-secondary daily-practice-button" type="button" data-daily-practice>Try today’s 3-question challenge <span aria-hidden="true">→</span></button>
+            <p class="access-form-status" data-daily-status role="status" aria-live="polite" hidden></p>
+          </div>
           <div class="form-field">
             <label class="field-label" for="candidate-name">YOUR NAME</label>
             <input class="text-input" id="candidate-name" name="candidateName" type="text" autocomplete="name" maxlength="60" required>
@@ -113,6 +138,7 @@
             <input id="participant-email-consent" name="participantEmailConsent" type="checkbox" required>
             <span>I agree to send the participant’s name and email via FormSubmit to <strong>adesanya.adegbemi@gmail.com</strong> for quiz administration. If the participant is under 18, a parent or guardian has approved.</span>
           </label>
+          <p class="privacy-note">Full profiles and quiz progress are saved on this device. Name and email are shared with the quiz administrator through FormSubmit only after first-time consent. <a href="../privacy.html">Privacy details</a>.</p>
           <p class="difficulty-note" id="difficulty-note" aria-live="polite">Select JSS, SS, or Year class-level difficulty.</p>
           <div class="form-field">
             <label class="field-label" for="department-select">CHOOSE YOUR DEPARTMENT</label>
@@ -202,6 +228,8 @@
           <p class="result-percentage" id="result-percentage"></p>
           <p class="result-score" id="result-score"></p>
           <p class="result-message" id="result-message"></p>
+          <p class="result-recommendation" id="result-recommendation" hidden></p>
+          <button class="button button-secondary" id="create-profile-from-result" type="button" hidden>Sign in or create a profile for full practice</button>
           <button class="button button-primary" id="restart-button" type="button">Play again <span aria-hidden="true">↻</span></button>
         </div>
       </div>
@@ -255,7 +283,7 @@
         </form>
       </div>
     </div>
-    <p class="page-footer">Made for curious minds <span aria-hidden="true">♡</span></p>
+    <p class="page-footer">Made for curious minds <span aria-hidden="true">♡</span> · <a href="../privacy.html">Privacy</a></p>
   </main>
   <script data-goatcounter="https://distinctyoungsters.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
