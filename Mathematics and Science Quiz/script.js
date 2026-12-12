@@ -6,6 +6,9 @@
 };
 const ADMIN_EMAIL = 'adesanya.adegbemi@gmail.com';
 const FULL_ACCESS_EMAILS = [
+  'adesanya.adegbemi@gmail.com',
+  'distinct2shine@gmail.com',
+  'distinct2shine@hotmail.com',
   'fehintolaafusat787@gmail.com',
   'yayarukayatayobami@gmail.com',
   'sofiyahtemitope9@gmail.com',
