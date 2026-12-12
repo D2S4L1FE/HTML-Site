@@ -1,4 +1,4 @@
-const CACHE_NAME = 'you-matter-v34';
+const CACHE_NAME = 'you-matter-v35';
 const APP_FILES = [
   './',
   './index.html',

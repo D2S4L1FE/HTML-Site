@@ -1,7 +1,7 @@
 window.DY_EXTENDED_QUESTION_BANK = window.DY_EXTENDED_QUESTION_BANK || {};
 
 function makeExtendedBank(category, rows) {
-  return rows.map(([question, answers, correct, fact]) => ({
+  return rows.slice(0, 60).map(([question, answers, correct, fact]) => ({
     category,
     question,
     answers,
@@ -135,7 +135,9 @@ window.DY_EXTENDED_QUESTION_BANK.science = makeExtendedBank("SCIENCE", [
   ["Which heat-transfer process can occur through empty space?", ["Radiation", "Conduction", "Convection", "Diffusion"], 0, "Electromagnetic radiation transfers energy without requiring a material medium."],
   ["What is one environmental benefit of recycling aluminium cans?", ["It can reduce the need for energy-intensive extraction of new aluminium", "It creates unlimited aluminium", "It removes all landfill waste", "It converts metal into renewable energy"], 0, "Recycling aluminium generally uses much less energy than producing it from bauxite ore."],
   ["Which observation is evidence that a new substance may have formed in a reaction?", ["A gas is produced", "A solid is cut into smaller pieces", "Water freezes", "A liquid is poured into another container"], 0, "Gas formation can indicate a chemical reaction, though context matters."],
-  ["What is the function of chlorophyll in a leaf?", ["Absorbing light energy for photosynthesis", "Absorbing mineral ions from soil", "Transporting sugar through phloem", "Breaking down proteins in roots"], 0, "Chlorophyll pigments absorb light wavelengths used to power photosynthesis."]
+  ["What is the function of chlorophyll in a leaf?", ["Absorbing light energy for photosynthesis", "Absorbing mineral ions from soil", "Transporting sugar through phloem", "Breaking down proteins in roots"], 0, "Chlorophyll pigments absorb light wavelengths used to power photosynthesis."],
+  ["Which part of a flower develops into the fruit after fertilisation?", ["Ovary", "Anther", "Petal", "Sepal"], 0, "After fertilisation, the ovary develops into the fruit and encloses the seeds."],
+  ["What is the main role of decomposers in an ecosystem?", ["Breaking down dead material and returning nutrients to the environment", "Making sunlight available to plants", "Consuming only living predators", "Stopping all nutrient cycles"], 0, "Decomposers break down dead organisms and waste, returning nutrients to ecosystems."]
 ]);
 
 window.DY_EXTENDED_QUESTION_BANK.english = makeExtendedBank("ENGLISH", [
