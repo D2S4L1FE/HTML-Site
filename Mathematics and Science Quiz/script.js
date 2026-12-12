@@ -616,7 +616,7 @@ function getStoredAccess(email) {
 function updateParticipantConsent(email) {
   const access = getStoredAccess(email);
   const consentAlreadyGiven = Boolean(access.participantConsentGivenAt || access.participantDetailsForwardedAt);
-  if (!consentAlreadyGiven || participantEmailConsent.required) participantEmailConsent.checked = false;
+  if (consentAlreadyGiven) participantEmailConsent.checked = false;
   participantEmailConsent.required = !consentAlreadyGiven;
   participantEmailConsentLabel.hidden = consentAlreadyGiven;
 }
@@ -692,6 +692,7 @@ function saveParticipantProfile(profile) {
 }
 
 function restoreParticipantProfile(profile) {
+  participantEmailConsent.checked = false;
   candidateNameInput.value = profile.name || '';
   candidateAgeInput.value = profile.age || '';
   candidateClassInput.value = profile.className || '';
@@ -1253,6 +1254,10 @@ examStandardSelect.addEventListener('change', () => {
 });
 candidateAgeInput.addEventListener('input', updateDifficultyHint);
 candidateClassInput.addEventListener('input', updateDifficultyHint);
+candidateEmailInput.addEventListener('input', () => {
+  participantEmailConsent.checked = false;
+  updateParticipantConsent(candidateEmailInput.value.trim());
+});
 candidateEmailInput.addEventListener('change', () => {
   updateParticipantConsent(candidateEmailInput.value.trim());
   updateTrialStatus(candidateEmailInput.value.trim());
