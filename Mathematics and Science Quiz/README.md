@@ -4,7 +4,7 @@ The installable PWA is named **You Matter**. It opens on **Distinct Youngsters**
 
 ## Distinct Youngsters — School Subject Quiz
 
-A responsive, accessible, installable web app for curious minds, built with plain HTML, CSS, and JavaScript. Create a learner profile with name, age, class, and email; the same browser keeps the learner signed in until they choose **Sign out**, and restores their details after reload. Choose a JSS, SS, or Year class level, a Science, Commercial, or Arts department, and a subject. During the first seven days after the first quiz, the participant can select the full round length offered for that subject. After the trial, a selected round is limited to 10 questions. Answers receive instant explanations, with a percentage score at the end. Participants can move backward to previously answered questions and retain their selected answers. Reflection pathways and free stories remain available in the You Matter experience.
+A responsive, accessible, installable web app for curious minds, built with plain HTML, CSS, and JavaScript. Create a learner profile with name, age, class, and email; the same browser keeps the learner signed in until they choose **Sign out**, and restores their details after reload. Choose a JSS, SS, or Year class level, a Science, Commercial, or Arts department, and a subject. During the first seven days after the first quiz, participants can select 20, 50, or 60 unique questions. After the trial, participants without full access are limited to 20 questions per round. Answers receive instant explanations, with a percentage score at the end. Participants can move backward to previously answered questions and retain their selected answers. Reflection pathways and free stories remain available in the You Matter experience.
 
 ## Run locally
 
@@ -25,7 +25,7 @@ After the first online visit, the app shell and all three JSS 1 question-and-ans
 - Available subjects include Mathematics, Integrated Science, English Language, Physics, Chemistry, Biology, Further Mathematics, Agricultural Science, Computer Studies / ICT, Geography, Economics, Commerce, Financial Accounting, Business Studies, Marketing, Office Practice, Literature in English, Government, History, Civic Education, and Religious Studies (CRS / IRS)
 - Required candidate name, age, class, subject, and question-count details
 - Class-level difficulty selector: Year 6–12, JSS 1–3, or SS 1–3
-- Every subject offers 10- or 20-question quizzes when its available bank supports them; quizzes are capped at 20 questions
+- Every subject has at least 60 unique questions; quiz rounds offer 20, 50, or 60 questions during the seven-day trial and are capped at 20 questions after the trial without full access
 - Dark high-contrast interface with navy, electric blue, and yellow accents
 - No per-question countdown is enabled in the current configuration
 - Installable Progressive Web App (PWA) for offline quiz access after the first online installation
@@ -34,7 +34,7 @@ After the first online visit, the app shell and all three JSS 1 question-and-ans
 - Previous-question navigation retains answered choices and prevents score changes from revisiting
 - Final percentage, score summary, and replay option
 - Responsive layout, keyboard-friendly controls, and reduced-motion support
-- A seven-day full-access trial starts with the learner's first quiz. After it expires, every selected round is capped at 10 questions; the subscription request appears after the capped round.
+- A seven-day full-access trial starts with the learner's first quiz. After it expires, participants without full access can select only 20-question rounds; full-access participants can continue to choose up to 60 questions.
 - Email-based profile recall and persistent local sign-in save learner details in the same browser/device; a global Sign out action is available from the quiz, setup, and results screens.
 - With participant consent (and parent/guardian approval for participants under 18), the participant's name and email are sent to the administrator through FormSubmit on their first quiz. If automatic delivery fails, the page provides an email-app fallback.
 - No external libraries or runtime dependencies

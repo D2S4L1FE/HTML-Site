@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-const CACHE_NAME = 'you-matter-v33';
-=======
-const CACHE_NAME = 'you-matter-v32';
->>>>>>> 719a105b2a2a12b77774812a87c39ab863217d3b
+const CACHE_NAME = 'you-matter-v34';
 const APP_FILES = [
   './',
   './index.html',
@@ -48,6 +44,10 @@ const APP_FILES = [
   '../seasonal-theme.js',
   '../christmas-tree.jpg',
   './exam-extractor/question-bank.generated.js',
+  './question-bank/imported-subject-bank.js',
+  './question-bank/expanded-bank-science.js',
+  './question-bank/expanded-bank-humanities.js',
+  './question-bank/expanded-bank-social.js',
   './question-bank/nigeria-jss1-mathematics.md',
   './question-bank/nigeria-jss1-basic-science.md',
   './question-bank/nigeria-jss1-english-studies.md',

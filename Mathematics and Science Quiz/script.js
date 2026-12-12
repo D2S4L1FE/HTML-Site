@@ -14,9 +14,9 @@ const FULL_ACCESS_EMAILS = [
   'sofiyahtemitope9@gmail.com',
 ];
 const FREE_QUESTION_LIMIT = 20;
-const MAX_QUESTIONS_PER_QUIZ = 50;
+const MAX_QUESTIONS_PER_QUIZ = 60;
 const SECONDS_PER_QUESTION = 0;
-const QUESTION_COUNT_OPTIONS = [20, 50];
+const QUESTION_COUNT_OPTIONS = [20, 50, 60];
 const TRIAL_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 const EXAM_STANDARD_LABELS = {
   year6: 'Year 6',
@@ -513,9 +513,22 @@ async function loadCurriculumQuestionBank() {
 }
 
 function getQuestionPoolForDifficulty(subject, difficultyLevel) {
-  const importedPool = window.DY_IMPORTED_QUESTION_BANK?.[subject];
+  const bankSubject = subject === 'mathematics' ? 'math' : subject;
+  const extendedPool = window.DY_EXTENDED_QUESTION_BANK?.[bankSubject];
+  if (Array.isArray(extendedPool) && extendedPool.length) return extendedPool;
+  const importedPool = window.DY_IMPORTED_QUESTION_BANK?.[bankSubject];
   if (Array.isArray(importedPool) && importedPool.length) return importedPool;
-  return questionBank[subject] || [];
+  return questionBank[bankSubject] || [];
+}
+
+function getUniqueQuestions(pool) {
+  const seen = new Set();
+  return pool.filter((item) => {
+    const key = String(item.question || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 function updateDifficultyHint() {
@@ -531,16 +544,7 @@ function updateDifficultyHint() {
 function buildQuestionSet(subject, count, difficultyLevel = 'jss1') {
   const pool = getQuestionPoolForDifficulty(subject, difficultyLevel);
   if (!pool.length || count <= 0) return [];
-  const uniqueEntries = new Set();
-  const selected = [];
-  shuffle(pool).forEach((item) => {
-    if (selected.length >= count) return;
-    const key = `${item.category}::${item.question}`;
-    if (uniqueEntries.has(key)) return;
-    uniqueEntries.add(key);
-    selected.push(item);
-  });
-  return selected.slice(0, count);
+  return shuffle(getUniqueQuestions(pool)).slice(0, count);
 }
 
 function updateQuestionCountOptions() {
@@ -556,8 +560,14 @@ function updateQuestionCountOptions() {
     questionBankNote.hidden = true;
     return;
   }
-  const uniqueQuestionCount = new Set(pool.map((item) => `${item.category}::${item.question}`)).size;
-  const availableCounts = QUESTION_COUNT_OPTIONS.filter((count) => count <= uniqueQuestionCount && count <= MAX_QUESTIONS_PER_QUIZ);
+  const uniqueQuestionCount = getUniqueQuestions(pool).length;
+  const access = getStoredAccess(candidateEmailInput.value.trim());
+  const trialExpired = !access.approved && isTrialExpired(access);
+  const availableCounts = QUESTION_COUNT_OPTIONS.filter((count) => (
+    count <= uniqueQuestionCount
+    && count <= MAX_QUESTIONS_PER_QUIZ
+    && (!trialExpired || count <= FREE_QUESTION_LIMIT)
+  ));
   if (!availableCounts.length) {
     questionCountSelect.replaceChildren(new Option('At least 20 unique questions required', '', true, true));
     questionCountSelect.disabled = true;
@@ -992,7 +1002,7 @@ async function startQuiz(event) {
   requestedRoundCount = requestedCount;
   const selectedSubject = subjectSelect.value;
   const subjectPool = getQuestionPoolForDifficulty(selectedSubject, quizDifficultyLevel);
-  const availableCount = Math.max(0, subjectPool.length);
+  const availableCount = getUniqueQuestions(subjectPool).length;
   if (!availableCount) {
     participantRegistrationStatus.hidden = false;
     participantRegistrationStatus.textContent = 'No questions are available for this subject. Please select another subject.';
@@ -1228,6 +1238,7 @@ candidateAgeInput.addEventListener('input', updateDifficultyHint);
 candidateClassInput.addEventListener('input', updateDifficultyHint);
 candidateEmailInput.addEventListener('change', () => {
   updateTrialStatus(candidateEmailInput.value.trim());
+  updateQuestionCountOptions();
   updateRoundTimeDisplay();
 });
 nextButton.addEventListener('click', checkAnswer);
