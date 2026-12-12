@@ -132,11 +132,106 @@
     }
     .footnote { margin: 24px 0 0; color: var(--muted); font-size: .85rem; }
     .footnote a { text-decoration: underline; text-underline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .riddle-hub {
+      margin-top: 22px;
+      padding: clamp(24px, 5vw, 40px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: rgba(255, 253, 248, .9);
+      box-shadow: 0 18px 48px rgba(23, 63, 58, .08);
+    }
+    .riddle-heading { text-align: center; }
+    .riddle-heading h2 {
+      margin: 10px 0;
+      font-size: clamp(1.8rem, 5vw, 2.7rem);
+      letter-spacing: -.035em;
+    }
+    .riddle-heading p:last-child { margin: 0; color: var(--muted); }
+    .riddle-categories {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .riddle-category {
+      min-height: 118px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      color: var(--ink);
+      background: var(--paper);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    .riddle-category:hover {
+      transform: translateY(-2px);
+      border-color: rgba(39, 117, 106, .42);
+      box-shadow: 0 10px 24px rgba(23, 63, 58, .08);
+    }
+    .riddle-category strong, .riddle-category span { display: block; }
+    .riddle-category strong { font-family: "Fraunces", serif; font-size: 1.2rem; }
+    .riddle-category span { margin-top: 5px; color: var(--muted); font-size: .85rem; }
+    .riddle-picker, .riddle-current {
+      margin-top: 24px;
+      padding: clamp(18px, 4vw, 28px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper);
+    }
+    .riddle-picker h3, .riddle-current h3 { margin: 8px 0 12px; font-size: 1.55rem; }
+    .riddle-picker > p, .riddle-progress { color: var(--muted); }
+    .riddle-picker label, .riddle-answer-form label { display: block; margin: 18px 0 7px; font-size: .85rem; font-weight: 700; }
+    .riddle-select-row { display: flex; gap: 10px; }
+    .riddle-select-row select { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 12px; color: var(--ink); background: white; }
+    .riddle-button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 15px;
+      color: white;
+      background: var(--moss);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .riddle-button:hover:not(:disabled) { background: #205b52; }
+    .riddle-button:disabled { cursor: not-allowed; opacity: .48; }
+    .riddle-button.secondary { border: 1px solid var(--line); color: var(--ink); background: transparent; }
+    .riddle-button.secondary:hover:not(:disabled) { background: #edf4ee; }
+    .riddle-picker-back { margin-bottom: 8px; }
+    .riddle-current .riddle-progress { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .riddle-current h3 { font-size: clamp(1.35rem, 4vw, 1.8rem); }
+    .riddle-answer-form textarea {
+      width: 100%;
+      min-height: 100px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      color: var(--ink);
+      background: white;
+      font: inherit;
+    }
+    .riddle-answer-form textarea:focus, .riddle-select-row select:focus { outline: 3px solid #e9a44f; outline-offset: 2px; }
+    .riddle-answer-form .riddle-button { margin-top: 12px; }
+    .riddle-feedback {
+      margin: 16px 0 0;
+      padding: 13px;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #e6f0e8;
+    }
+    .riddle-feedback.is-incorrect { background: #fff0e8; }
+    .riddle-navigation { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
     @media (max-width: 620px) {
       .brand { margin-bottom: 20px; }
       .welcome { border-radius: 22px; }
       .choices { grid-template-columns: 1fr; gap: 12px; margin-top: 27px; }
       .choice { min-height: 205px; padding: 21px; }
+      .riddle-categories { grid-template-columns: 1fr; }
+      .riddle-category { min-height: 90px; }
+      .riddle-select-row { align-items: stretch; flex-direction: column; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -169,7 +264,53 @@
       </div>
       <p class="footnote">You can start with either experience. <a href="privacy.html">Read the privacy details</a>.</p>
     </section>
+    <section class="riddle-hub" aria-labelledby="riddle-hub-title">
+      <header class="riddle-heading">
+        <p class="eyebrow">Think · learn · grow</p>
+        <h2 id="riddle-hub-title">Explore <span id="riddle-total">100+</span> riddles</h2>
+        <p>Choose a path, pick a riddle, and answer one at a time.</p>
+      </header>
+      <div class="riddle-categories" id="riddle-categories">
+        <button class="riddle-category" type="button" data-riddle-category="academic" aria-controls="riddle-workspace" aria-expanded="false">
+          <strong>Academic</strong><span>School subjects and smart facts</span>
+        </button>
+        <button class="riddle-category" type="button" data-riddle-category="morals" aria-controls="riddle-workspace" aria-expanded="false">
+          <strong>Good morals</strong><span>Kind choices and thoughtful values</span>
+        </button>
+        <button class="riddle-category" type="button" data-riddle-category="mental" aria-controls="riddle-workspace" aria-expanded="false">
+          <strong>Mental</strong><span>Logic, patterns, and wordplay</span>
+        </button>
+      </div>
+      <div class="riddle-workspace" id="riddle-workspace" hidden>
+        <div class="riddle-picker" id="riddle-picker" hidden>
+          <button class="riddle-button secondary riddle-picker-back" id="riddle-back-categories" type="button">← All categories</button>
+          <h3 id="riddle-category-title"></h3>
+          <p id="riddle-category-count"></p>
+          <label for="riddle-selector">Choose a riddle</label>
+          <div class="riddle-select-row">
+            <select id="riddle-selector"></select>
+            <button class="riddle-button" id="riddle-open" type="button">Open riddle</button>
+          </div>
+        </div>
+        <div class="riddle-current" id="riddle-current" hidden>
+          <p class="riddle-progress" id="riddle-progress"></p>
+          <h3 id="riddle-question"></h3>
+          <form class="riddle-answer-form" id="riddle-answer-form">
+            <label for="riddle-answer">Your answer</label>
+            <textarea id="riddle-answer" name="answer" maxlength="500" required placeholder="Write your answer here"></textarea>
+            <button class="riddle-button" id="riddle-check" type="submit">Check answer</button>
+          </form>
+          <p class="riddle-feedback" id="riddle-feedback" role="status" aria-live="polite" hidden></p>
+          <div class="riddle-navigation">
+            <button class="riddle-button secondary" id="riddle-previous" type="button">← Previous</button>
+            <button class="riddle-button secondary" id="riddle-choose-another" type="button">Choose a riddle</button>
+            <button class="riddle-button" id="riddle-next" type="button" disabled>Next riddle →</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
   <script src="seasonal-theme.js"></script>
+  <script src="riddle-challenge.js" defer></script>
 </body>
 </html>
