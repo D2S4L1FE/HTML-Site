@@ -112,7 +112,7 @@
         .video-card a { position: relative; display: block; background: var(--ink); }
         .video-card a::after { content: '▶'; position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 54px; height: 54px; border: 2px solid rgba(255,255,255,.85); border-radius: 50%; color: #fff; background: rgba(32,53,47,.72); font-size: 1.1rem; transform: translate(-50%, -50%); transition: transform .2s, background .2s; }
         .video-card a:hover::after { background: var(--moss); transform: translate(-50%, -50%) scale(1.08); }
-        .video-card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+        .video-card img, .video-card video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; object-position: center; background: var(--ink); }
         .video-card-content { padding: 16px 18px 18px; }
         .video-card h4 { margin: 0 0 6px; font-family: 'Playfair Display', serif; font-size: 1.3rem; }
         .video-card p { margin: 0; color: var(--muted); font-size: .88rem; }
@@ -304,7 +304,7 @@
                 <div class="video-gallery" id="video-gallery">
                     <div class="video-gallery-heading"><div><span class="eyebrow">A moving collection</span><h3>Two reminders to keep going.</h3></div><p>Press play when you need a little perspective, courage, or proof that growth can begin with one small step.</p></div>
                     <div class="video-grid">
-                        <article class="video-card"><a href="https://www.youtube.com/watch?v=2zrtHt3bBmQ" target="_blank" rel="noopener noreferrer" aria-label="Watch The power of believing that you can improve on YouTube"><img src="https://img.youtube.com/vi/2zrtHt3bBmQ/hqdefault.jpg" alt="The power of believing that you can improve video thumbnail" loading="lazy"></a><div class="video-card-content"><h4>The power of believing you can improve</h4><p>A thoughtful reminder that our abilities can grow through effort, learning, and persistence.</p></div></article>
+                        <article class="video-card"><video controls preload="metadata" playsinline><source src="WhatsApp%20Video%202026-12-18%20at%2010.17.09%20%281%29.mp4" type="video/mp4">Your browser does not support embedded videos. <a href="WhatsApp%20Video%202026-12-18%20at%2010.17.09%20%281%29.mp4">Watch the video</a>.</video><div class="video-card-content"><h4>Testimonies from last year's outing to University Of Lagos</h4><p>Highlights and testimonies from last year’s outing to the University of Lagos.</p></div></article>
                         <article class="video-card"><a href="https://www.youtube.com/watch?v=RcGyVTAoXEU" target="_blank" rel="noopener noreferrer" aria-label="Watch How to make stress your friend on YouTube"><img src="https://img.youtube.com/vi/RcGyVTAoXEU/hqdefault.jpg" alt="How to make stress your friend video thumbnail" loading="lazy"></a><div class="video-card-content"><h4>How to make stress your friend</h4><p>A hopeful perspective on meeting pressure with connection, courage, and care.</p></div></article>
                     </div>
                 </div>
