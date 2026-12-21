@@ -100,7 +100,7 @@ h1 span { color: #83a879; }
 [hidden] { display: none !important; }
 .quiz-panel { animation: rise .3s ease both; }
 .quiz-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
-.quiz-stats { display: flex; align-items: center; gap: 7px; }
+.quiz-stats { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 7px; }
 .question-count { color: #849087; }
 .difficulty-pill { padding: 5px 8px; border-radius: 20px; color: #80684c; background: #f7f1e8; font-size: 9px; font-weight: 700; letter-spacing: .5px; }
 .candidate-summary { margin: 0 0 17px; color: #c5d0c4; font-size: 13px; }

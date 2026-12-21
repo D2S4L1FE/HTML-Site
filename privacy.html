@@ -27,18 +27,17 @@
     <article>
       <p><strong>You Matter · Distinct Youngsters</strong></p>
       <h1>Privacy, in plain language</h1>
-      <p>This page describes what the reflection site and quiz app store or send. The quiz profile is a convenience on one device; it is not a password-protected online account.</p>
+      <p>This page describes what the reflection site and quiz app store or send. Full quiz accounts use passwordless email sign-in through the site’s configured Supabase project. Obtain consent before collecting participant information and parent/guardian approval for participants under 18.</p>
 
       <h2>Quiz profiles and progress</h2>
-      <p>The quiz app saves a participant’s name, email, age, class, subject preferences, access status, and quiz progress in this browser’s local storage. Daily challenge streaks and scores are also stored on this device and do not include a name or email. This information is not automatically synced to other devices. Anyone with access to this browser profile may be able to see locally saved details.</p>
-      <p>When a participant first starts a full quiz and gives consent, their name and email are sent to the quiz administrator through FormSubmit for quiz administration. The app records that consent locally so it does not ask again on this device. If automatic delivery fails, the app may offer an email link to send those details manually.</p>
-      <p>To remove locally saved quiz information, clear this site’s data in your browser settings. This also removes the locally saved profile, progress, and access status.</p>
+      <p>With consent, Supabase stores the participant’s verified email, name, age, class, learning preferences, consent details, quiz attempts, access requests, and approved access status. Row-level security restricts account data to its owner; administrators review access requests and manage approvals in Supabase. The Supabase client keeps the sign-in session in this browser. Sign out on shared devices, and clear this site’s browser data to remove the locally stored session and daily challenge streak. Older versions of this app may have left profile details in browser storage; clearing this site’s data also removes those legacy records.</p>
+      <p>Daily challenge streaks and a small progress summary are stored in this browser. Quiz account details and access requests are no longer submitted through FormSubmit. Payment proof is still sent by email to the administrator as described in the access request screen; do not email payment-card details.</p>
 
       <h2>Reflection and session requests</h2>
       <p>If you submit a live-session request, the name, email, preferred contact format, requested time, and any message you choose to provide are sent through FormSubmit to the site administrator. Do not include information you are not comfortable sending by email.</p>
 
       <h2>Media and analytics</h2>
-      <p>Videos selected for preview on the reflection page are previewed in your browser and are not uploaded by that feature. The site uses GoatCounter to count page visits. External services used for fonts, hosted photos, video, analytics, or forms—including Google Fonts, Unsplash, YouTube, GoatCounter, and FormSubmit—may receive routine connection information when their features load.</p>
+      <p>Videos selected for preview on the reflection page are previewed in your browser and are not uploaded by that feature. The site uses GoatCounter to count page visits. External services used for fonts, hosted photos, video, analytics, forms, or account features—including Google Fonts, Unsplash, YouTube, GoatCounter, FormSubmit, Supabase, and esm.sh—may receive routine connection information when their features load.</p>
 
       <h2>Support note</h2>
       <p>You Matter offers reflective content and a way to request a conversation; it is not a medical service or emergency support service. If you are in immediate danger, contact local emergency services or a trusted person nearby.</p>

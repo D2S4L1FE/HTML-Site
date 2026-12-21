@@ -259,7 +259,7 @@
             <div class="paths">
                 <article class="path-card" data-theme="hope"><div class="path-top"><span>01 / BEGIN</span><span class="path-icon">☼</span></div><div><h3>You can start small.</h3><p>A single kind choice is still a direction. You do not need the whole map to take the next step.</p></div></article>
                 <article class="path-card" data-theme="hope"><div class="path-top"><span>02 / HOPE</span><span class="path-icon">↗</span></div><div><h3>Hope can be quiet.</h3><p>It may look like making tea, answering one message, or choosing to stay open to tomorrow.</p></div></article>
-                <article class="path-card" data-theme="strength"><div class="path-top"><span>03 / COURAGE</span><span class="path-icon">◒</span></div><div><h3>You have survived you.</h3><p>Look gently at the distance you have travelled. The person who kept going is worthy of your respect.</p></div></article>
+                <article class="path-card" data-theme="strength"><div class="path-top"><span>03 / COURAGE</span><span class="path-icon">◒</span></div><div><h3>You’ve made it through difficult moments.</h3><p>Look gently at the distance you have travelled. The person who kept going is worthy of your respect.</p></div></article>
                 <article class="path-card" data-theme="strength"><div class="path-top"><span>04 / TRUST</span><span class="path-icon">✧</span></div><div><h3>Trust your becoming.</h3><p>You are allowed to change your mind, change your pace, and grow into a life that feels more like yours.</p></div></article>
                 <article class="path-card" data-theme="peace"><div class="path-top"><span>05 / BREATHE</span><span class="path-icon">〰</span></div><div><h3>Return to this moment.</h3><p>The past can teach you, and the future can call you, but this breath is where you meet yourself.</p></div></article>
                 <article class="path-card" data-theme="peace"><div class="path-top"><span>06 / REST</span><span class="path-icon">☾</span></div><div><h3>Rest is not retreat.</h3><p>Nothing about pausing makes you less worthy. Even the earth has seasons of stillness.</p></div></article>
@@ -329,7 +329,7 @@
                     <div class="form-row"><div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" placeholder="How may we call you?" required></div><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" placeholder="you@example.com" required></div></div>
                     <div class="form-row"><div class="field"><label for="format">Preferred format</label><select id="format" name="format"><option>Video call</option><option>Audio call</option><option>Written check-in</option></select></div><div class="field"><label for="time">Best time to connect</label><select id="time" name="time"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div></div>
                     <div class="field"><label for="message">What would you like support with?</label><textarea id="message" name="message" placeholder="You can share as much or as little as feels right."></textarea></div>
-                    <button class="button" type="submit">Send my request <span aria-hidden="true">→</span></button><p class="form-note">Your message will be sent privately to adesanya.adegbemi@gmail.com.</p><div class="success" id="success-message" role="status">Thank you for reaching out. Your request has been sent, and a reply will be sent to your email soon.</div>
+                    <button class="button" type="submit">Send my request <span aria-hidden="true">→</span></button><p class="form-note">Your message is sent by email through FormSubmit to the site administrator. Please do not include information you are not comfortable sending by email.</p><div class="success" id="success-message" role="status">Thank you for reaching out. Your request has been sent, and a reply will be sent to your email soon.</div>
                 </form>
             </div>
         </section>
@@ -380,7 +380,8 @@
             storyWindow.classList.remove('open');
             storyWindow.setAttribute('aria-hidden', 'true');
             document.body.classList.remove('story-open');
-            if (lastStoryTrigger?.isConnected) lastStoryTrigger.focus();
+            if (lastStoryTrigger?.isConnected && !lastStoryTrigger.hidden) lastStoryTrigger.focus();
+            else themeSelect.focus();
         };
         pathCards.forEach((card, index) => {
             card.setAttribute('role', 'button');
@@ -402,6 +403,23 @@
         storyWindow.addEventListener('click', event => { if (event.target === storyWindow) closeStory(); });
         document.addEventListener('keydown', event => {
             if (!storyWindow.classList.contains('open')) return;
+            if (event.key === 'Tab') {
+                const focusable = [...storyWindow.querySelectorAll('button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
+                    .filter(element => !element.hidden);
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (!first) {
+                    event.preventDefault();
+                    storyClose.focus();
+                } else if (event.shiftKey && (document.activeElement === first || !storyWindow.contains(document.activeElement))) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && (document.activeElement === last || !storyWindow.contains(document.activeElement))) {
+                    event.preventDefault();
+                    first.focus();
+                }
+                return;
+            }
             if (event.key === 'Escape') closeStory();
             if (event.key === 'ArrowLeft' && storyPageIndex > 0) { storyPageIndex -= 1; renderStoryPage(); }
             if (event.key === 'ArrowRight' && storyPageIndex < activeStory.pages.length - 1) { storyPageIndex += 1; renderStoryPage(); }

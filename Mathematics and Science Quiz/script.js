@@ -1,24 +1,12 @@
 ﻿const STORAGE_KEYS = {
-  access: 'distinct-youngsters-access',
-  records: 'distinct-youngsters-records',
-  profiles: 'distinct-youngsters-profiles',
-  activeEmail: 'distinct-youngsters-active-email',
+  records: 'distinct-youngsters-account-progress',
   dailyPractice: 'distinct-youngsters-daily-practice',
 };
-const ADMIN_EMAIL = 'adesanya.adegbemi@gmail.com';
-const FULL_ACCESS_EMAILS = [
-  'adesanya.adegbemi@gmail.com',
-  'distinct2shine@gmail.com',
-  'distinct2shine@hotmail.com',
-  'fehintolaafusat787@gmail.com',
-  'yayarukayatayobami@gmail.com',
-  'sofiyahtemitope9@gmail.com',
-];
 const FREE_QUESTION_LIMIT = 20;
 const MAX_QUESTIONS_PER_QUIZ = 60;
 const SECONDS_PER_QUESTION = 0;
 const QUESTION_COUNT_OPTIONS = [20, 50, 60];
-const TRIAL_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+const PROFILE_CONSENT_VERSION = 'quiz-profile-v1';
 const EXAM_STANDARD_LABELS = {
   year6: 'Year 6',
   year7: 'Year 7',
@@ -33,6 +21,12 @@ const EXAM_STANDARD_LABELS = {
   year10: 'Year 10',
   year11: 'Year 11',
   year12: 'Year 12',
+};
+const EXAM_TRACK_LABELS = {
+  waec: 'WAEC-style',
+  neco: 'NECO-style',
+  jamb: 'JAMB/UTME-style',
+  gcse: 'GCSE-style',
 };
 const CURRICULUM_BANK_SOURCES = {
   math: './question-bank/nigeria-jss1-mathematics.md',
@@ -336,11 +330,9 @@ const createProfileButton = document.querySelector('#create-profile-button');
 const switchProfileButton = document.querySelector('#switch-profile-button');
 const trialStatus = document.querySelector('#trial-status');
 const startButton = document.querySelector('#start-button');
-const participantRegistrationForm = document.querySelector('#participant-registration-form');
-const participantRegistrationStatus = document.querySelector('#participant-registration-status');
-const participantEmailFallback = document.querySelector('#participant-email-fallback');
-const participantEmailConsent = document.querySelector('#participant-email-consent');
-const participantEmailConsentLabel = document.querySelector('#participant-email-consent-label');
+const profileDataConsent = document.querySelector('#profile-data-consent');
+const profileDataConsentLabel = document.querySelector('#profile-data-consent-label');
+const accountStatus = document.querySelector('#account-status');
 const dailyPracticeButtons = document.querySelectorAll('[data-daily-practice]');
 const dailyPracticeStatusElements = document.querySelectorAll('[data-daily-status]');
 const quizPanel = document.querySelector('#quiz-panel');
@@ -350,6 +342,8 @@ const candidateAgeInput = document.querySelector('#candidate-age');
 const candidateClassInput = document.querySelector('#candidate-class');
 const candidateEmailInput = document.querySelector('#candidate-email');
 const examStandardSelect = document.querySelector('#exam-standard-select');
+const examTrackField = document.querySelector('#exam-track-field');
+const examTrackSelect = document.querySelector('#exam-track-select');
 const difficultyNote = document.querySelector('#difficulty-note');
 const departmentSelect = document.querySelector('#department-select');
 const subjectSelect = document.querySelector('#subject-select');
@@ -396,8 +390,17 @@ let timeRemaining = 0;
 let timerInterval = null;
 let pendingInstallPrompt = null;
 let trialAttemptStart = 0;
-let requestedRoundCount = 20;
 let trialLimitApplied = false;
+let authenticatedUser = null;
+let learnerProfile = null;
+let activeAccess = {
+  approved: false,
+  trialStartedAt: '',
+  trialExpiresAt: '',
+  trialExpired: false,
+};
+let supabaseClientPromise = null;
+let quizAttemptId = null;
 let curriculumQuestionBank = {};
 let curriculumBankLoaded = false;
 let curriculumBankLoadError = false;
@@ -439,9 +442,7 @@ function updateRoundTimeDisplay(questionTotal = Number(questionCountSelect.value
     setupTimeSummary.textContent = 'No time limit';
     return;
   }
-  const email = candidateEmailInput.value.trim();
-  const access = email ? getStoredAccess(email) : null;
-  const attemptedQuestionTotal = access && !access.approved && isTrialExpired(access)
+  const attemptedQuestionTotal = activeAccess && !activeAccess.approved && isTrialExpired(activeAccess)
     ? Math.min(FREE_QUESTION_LIMIT, questionTotal)
     : questionTotal;
   const duration = formatTimeLimit(getTimeLimitSeconds(attemptedQuestionTotal));
@@ -452,7 +453,7 @@ function updateRoundTimeDisplay(questionTotal = Number(questionCountSelect.value
 function getClassGrade(className) {
   const value = String(className || '').toLowerCase();
   const junior = value.match(/(?:jss|junior\s+secondary)\s*(\d{1,2})/);
-  if (junior) return Math.min(12, Number(junior[1]));
+  if (junior) return Math.min(9, Number(junior[1]) + 6);
   const senior = value.match(/(?:sss|senior\s+secondary)\s*(\d{1,2})/);
   if (senior) return Math.min(12, Number(senior[1]) + 9);
   const grade = value.match(/(?:grade|year|class|standard|primary)\s*(\d{1,2})/) || value.match(/^(\d{1,2})/);
@@ -512,16 +513,27 @@ function parseCurriculumMarkdown(markdown, subject) {
 
 async function loadCurriculumQuestionBank() {
   const entries = await Promise.all(Object.entries(CURRICULUM_BANK_SOURCES).map(async ([subject, source]) => {
-    const response = await fetch(source);
-    if (!response.ok) throw new Error(`Could not load ${source}.`);
-    return [subject, parseCurriculumMarkdown(await response.text(), subject)];
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(source, { signal: controller.signal });
+      if (!response.ok) throw new Error(`Could not load ${source}: ${response.status}.`);
+      return [subject, parseCurriculumMarkdown(await response.text(), subject)];
+    } finally {
+      window.clearTimeout(timeout);
+    }
   }));
   curriculumQuestionBank = Object.fromEntries(entries);
   curriculumBankLoaded = true;
 }
 
-function getQuestionPoolForDifficulty(subject, difficultyLevel) {
+function getQuestionPoolForDifficulty(subject, difficultyLevel, examTrack = '') {
   const bankSubject = subject === 'mathematics' ? 'math' : subject;
+  const examTrackPool = window.DY_EXAM_QUESTION_BANK?.[examTrack]?.[bankSubject];
+  if (Array.isArray(examTrackPool) && examTrackPool.length) return examTrackPool;
+  if (difficultyLevel === 'jss1' && curriculumQuestionBank[bankSubject]?.length) {
+    return curriculumQuestionBank[bankSubject];
+  }
   const extendedPool = window.DY_EXTENDED_QUESTION_BANK?.[bankSubject];
   if (Array.isArray(extendedPool) && extendedPool.length) return extendedPool;
   const importedPool = window.DY_IMPORTED_QUESTION_BANK?.[bankSubject];
@@ -540,17 +552,20 @@ function getUniqueQuestions(pool) {
 }
 
 function updateDifficultyHint() {
+  const selectedLevel = EXAM_STANDARD_LABELS[examStandardSelect.value];
   if (!candidateAgeInput.value && !candidateClassInput.value.trim()) {
-    difficultyNote.textContent = 'Select JSS, SS, or Year class-level difficulty.';
+    difficultyNote.textContent = selectedLevel
+      ? `Selected learner level: ${selectedLevel}.`
+      : 'Choose the learner’s class level. Available curriculum-matched questions are shown below.';
     return;
   }
   const level = getDifficulty(candidateAgeInput.value, candidateClassInput.value);
   const stage = level === 'ss' ? 'Senior secondary / Year 10–12' : level === 'jss' ? 'Junior secondary / JSS 1–3' : 'Primary / Year 6–9';
-  difficultyNote.textContent = `Learner stage estimate: ${stage}.`;
+  difficultyNote.textContent = `Learner age/class suggests ${stage}; selected practice level: ${selectedLevel || 'not selected'}.`;
 }
 
-function buildQuestionSet(subject, count, difficultyLevel = 'jss1') {
-  const pool = getQuestionPoolForDifficulty(subject, difficultyLevel);
+function buildQuestionSet(subject, count, difficultyLevel = 'jss1', examTrack = '') {
+  const pool = getQuestionPoolForDifficulty(subject, difficultyLevel, examTrack);
   if (!pool.length || count <= 0) return [];
   return shuffle(getUniqueQuestions(pool)).slice(0, count);
 }
@@ -619,34 +634,16 @@ function setDailyPracticeStatus(message) {
   });
 }
 
-function updatePracticeDashboard(email = '') {
-  const daily = getDailyPracticeState();
-  const messages = [];
-  if (daily.lastCompletedDate) {
-    messages.push(`Daily streak: ${daily.streak} ${daily.streak === 1 ? 'day' : 'days'} · latest score: ${daily.lastPercent}% · best: ${daily.bestPercent}%.`);
-  } else {
-    messages.push('No daily round yet. Today’s three questions build a streak saved only on this device.');
-  }
-
-  const key = String(email || '').trim().toLowerCase();
-  if (key) {
-    const record = getStoredRecords().find((entry) => String(entry.email || '').trim().toLowerCase() === key);
-    if (record && Number(record.attempts) > 0) {
-      const scoreSummary = Number.isFinite(record.scorePercent) ? ` Latest completed score: ${record.scorePercent}%.` : '';
-      const nextTopic = record.recommendedTopic ? ` Suggested next: review ${record.recommendedTopic}.` : '';
-      messages.push(`${record.attempts} questions answered in your saved profile.${scoreSummary}${nextTopic}`);
-    }
-  }
-
-  document.querySelectorAll('[data-progress-summary]').forEach((summary) => {
-    summary.textContent = messages.join(' ');
-  });
-}
-
 function updateQuestionCountOptions() {
   const subject = subjectSelect.value;
   const standard = examStandardSelect.value;
-  const pool = getQuestionPoolForDifficulty(subject, standard);
+  const supportsExamTrack = ['math', 'mathematics'].includes(subject)
+    && Boolean(window.DY_EXAM_QUESTION_BANK);
+  examTrackField.hidden = !supportsExamTrack;
+  examTrackSelect.disabled = !supportsExamTrack;
+  if (!supportsExamTrack) examTrackSelect.value = '';
+  const examTrack = supportsExamTrack ? examTrackSelect.value : '';
+  const pool = getQuestionPoolForDifficulty(subject, standard, examTrack);
   const previousCount = Number(questionCountSelect.value);
   if (!subject || !pool.length) {
     questionCountSelect.replaceChildren(new Option('Select a subject first', '', true, true));
@@ -657,8 +654,7 @@ function updateQuestionCountOptions() {
     return;
   }
   const uniqueQuestionCount = getUniqueQuestions(pool).length;
-  const access = getStoredAccess(candidateEmailInput.value.trim());
-  const trialExpired = !access.approved && isTrialExpired(access);
+  const trialExpired = !activeAccess.approved && isTrialExpired(activeAccess);
   const availableCounts = QUESTION_COUNT_OPTIONS.filter((count) => (
     count <= uniqueQuestionCount
     && count <= MAX_QUESTIONS_PER_QUIZ
@@ -680,8 +676,19 @@ function updateQuestionCountOptions() {
   setupQuestionSummary.textContent = `${nextValue} questions`;
   updateRoundTimeDisplay(Number(nextValue));
   questionBankNote.hidden = false;
-  const selectedLevel = EXAM_STANDARD_LABELS[standard] || 'Class level';
-  questionBankNote.textContent = `${uniqueQuestionCount} ${getSubjectLabel(subject)} questions available for ${selectedLevel} difficulty. Questions are matched to JSS, SS, or Year-level learning.`;
+  const selectedLevel = EXAM_STANDARD_LABELS[standard] || 'class level';
+  const bankSubject = subject === 'mathematics' ? 'math' : subject;
+  if (examTrack && EXAM_TRACK_LABELS[examTrack]) {
+    questionBankNote.textContent = `${uniqueQuestionCount} original ${EXAM_TRACK_LABELS[examTrack]} questions available. These are practice questions, not official examination papers.`;
+  } else if (standard === 'jss1' && curriculumQuestionBank[bankSubject]?.length) {
+    questionBankNote.textContent = `${uniqueQuestionCount} JSS 1 curriculum questions available. This subject set is a working draft and should be checked against the current scheme of work.`;
+  } else if (standard === 'jss1' && curriculumBankLoadError && CURRICULUM_SUBJECT_LABELS[bankSubject]) {
+    questionBankNote.textContent = `The JSS 1 curriculum bank could not load; using ${uniqueQuestionCount} general ${getSubjectLabel(subject)} questions instead.`;
+  } else if (standard === 'jss1' && !curriculumBankLoaded && CURRICULUM_SUBJECT_LABELS[bankSubject]) {
+    questionBankNote.textContent = 'Loading the JSS 1 curriculum bank. The available question count will update when it is ready.';
+  } else {
+    questionBankNote.textContent = `${uniqueQuestionCount} general ${getSubjectLabel(subject)} questions available. This bank is not filtered to ${selectedLevel}.`;
+  }
 }
 
 function updateDepartmentSubjects() {
@@ -696,108 +703,226 @@ function escapeForText(value) {
   return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-function getStoredAccess(email) {
-  const raw = window.localStorage.getItem(STORAGE_KEYS.access);
-  let all = {};
-  try { all = raw ? JSON.parse(raw) : {}; } catch { all = {}; }
-  const key = String(email || '').trim().toLowerCase();
-  if (key && FULL_ACCESS_EMAILS.includes(key)) {
-    return { ...all[key], approved: true, plan: 'full', email: key };
+async function getSupabaseClient() {
+  const config = window.DY_SUPABASE_CONFIG;
+  if (!config || typeof config.url !== 'string' || typeof config.anonKey !== 'string'
+    || !config.url.trim() || !config.anonKey.trim()) {
+    throw new Error('Secure accounts are not configured yet. Add the Supabase project URL and public anon key to supabase-config.js.');
   }
-  return key ? (all[key] || { approved: false, plan: 'trial', attempts: 0, email: key }) : { approved: false, plan: 'trial', attempts: 0, email: '' };
-}
-
-function updateParticipantConsent(email) {
-  const access = getStoredAccess(email);
-  const consentAlreadyGiven = Boolean(access.participantConsentGivenAt || access.participantDetailsForwardedAt);
-  if (consentAlreadyGiven) participantEmailConsent.checked = false;
-  participantEmailConsent.required = !consentAlreadyGiven;
-  participantEmailConsentLabel.hidden = consentAlreadyGiven;
-}
-
-function setStoredAccess(email, data) {
-  const raw = window.localStorage.getItem(STORAGE_KEYS.access);
-  let all = {};
-  try { all = raw ? JSON.parse(raw) : {}; } catch { all = {}; }
-  const key = String(email || '').trim().toLowerCase();
-  const fullAccess = key && FULL_ACCESS_EMAILS.includes(key);
-  all[key] = { ...getStoredAccess(key), ...data, ...(fullAccess ? { approved: true, plan: 'full' } : {}), email: key, updatedAt: new Date().toISOString() };
-  window.localStorage.setItem(STORAGE_KEYS.access, JSON.stringify(all));
-  return all[key];
-}
-
-function getStoredProfiles() {
-  try { return JSON.parse(window.localStorage.getItem(STORAGE_KEYS.profiles) || '{}'); } catch { return {}; }
-}
-
-function setActiveProfile(email) {
-  const key = String(email || '').trim().toLowerCase();
-  if (key) window.localStorage.setItem(STORAGE_KEYS.activeEmail, key);
-  signOutButton.hidden = !key;
-}
-
-function signOut() {
-  window.localStorage.removeItem(STORAGE_KEYS.activeEmail);
-  clearInterval(timerInterval);
-  timerInterval = null;
-  closeAccessModal();
-  candidate = null;
-  questions = [];
-  quizPanel.hidden = true;
-  resultPanel.hidden = true;
-  setupPanel.hidden = true;
-  signInPanel.hidden = false;
-  signOutButton.hidden = true;
-  signInStatus.hidden = true;
-  signInEmailInput.value = '';
-  signInEmailInput.focus({ preventScroll: true });
-}
-
-function restoreActiveProfile() {
-  const email = String(window.localStorage.getItem(STORAGE_KEYS.activeEmail) || '').trim().toLowerCase();
-  const profile = getStoredProfiles()[email];
-  if (!email || !profile) {
-    window.localStorage.removeItem(STORAGE_KEYS.activeEmail);
-    signOutButton.hidden = true;
-    return;
+  const projectUrl = new URL(config.url);
+  const isLocalDevelopment = ['localhost', '127.0.0.1'].includes(projectUrl.hostname);
+  if ((projectUrl.protocol !== 'https:' && !(isLocalDevelopment && projectUrl.protocol === 'http:'))
+    || !config.anonKey.trim()) {
+    throw new Error('Supabase configuration must use an HTTPS project URL and a public anon key.');
   }
-  restoreParticipantProfile(profile);
+  if (!supabaseClientPromise) {
+    supabaseClientPromise = import('https://esm.sh/@supabase/supabase-js@2.120.1')
+      .then(({ createClient }) => createClient(projectUrl.toString().replace(/\/$/, ''), config.anonKey.trim(), {
+        auth: {
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          flowType: 'pkce',
+          persistSession: true,
+        },
+      }))
+      .catch((error) => {
+        supabaseClientPromise = null;
+        throw error;
+      });
+  }
+  return supabaseClientPromise;
+}
+
+function mapLearnerProfile(row, email) {
+  return {
+    id: row.user_id,
+    name: row.display_name,
+    email,
+    age: String(row.age),
+    className: row.class_name,
+    examStandard: row.selected_exam_standard || '',
+    examTrack: row.selected_exam_track || '',
+    departmentValue: row.selected_department || '',
+    subjectValue: row.selected_subject || '',
+    questionCount: row.selected_question_count || '',
+    guardianApproved: row.guardian_approved,
+  };
+}
+
+async function loadLearnerProfile(client, user) {
+  const { data: existingProfile, error } = await client
+    .from('learner_profiles')
+    .select('user_id, display_name, age, class_name, selected_exam_standard, selected_department, selected_subject, selected_exam_track, selected_question_count, guardian_approved')
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (error) throw error;
+  if (existingProfile) return mapLearnerProfile(existingProfile, user.email || '');
+
+  const metadata = user.user_metadata || {};
+  const age = Number(metadata.learner_age);
+  if (typeof metadata.learner_name !== 'string'
+    || typeof metadata.learner_class !== 'string'
+    || !Number.isInteger(age)
+    || !metadata.guardian_approved
+    || metadata.consent_version !== PROFILE_CONSENT_VERSION) {
+    return null;
+  }
+
+  const { data: createdProfile, error: insertError } = await client
+    .from('learner_profiles')
+    .insert({
+      user_id: user.id,
+      display_name: metadata.learner_name,
+      age,
+      class_name: metadata.learner_class,
+      selected_exam_standard: metadata.exam_standard || null,
+      selected_department: metadata.department || null,
+      selected_subject: metadata.subject || null,
+      selected_exam_track: metadata.exam_track || null,
+      selected_question_count: Number(metadata.question_count) || null,
+      guardian_approved: true,
+      consent_version: PROFILE_CONSENT_VERSION,
+    })
+    .select('user_id, display_name, age, class_name, selected_exam_standard, selected_department, selected_subject, selected_exam_track, selected_question_count, guardian_approved')
+    .single();
+  if (insertError) throw insertError;
+  return mapLearnerProfile(createdProfile, user.email || '');
+}
+
+async function saveLearnerProfile(client, user) {
+  const profileValues = {
+    display_name: candidateNameInput.value.trim(),
+    age: Number(candidateAgeInput.value),
+    class_name: candidateClassInput.value.trim(),
+    selected_exam_standard: examStandardSelect.value,
+    selected_department: departmentSelect.value,
+    selected_subject: subjectSelect.value,
+    selected_exam_track: examTrackSelect.value || null,
+    selected_question_count: Number(questionCountSelect.value),
+    updated_at: new Date().toISOString(),
+  };
+  const profileQuery = learnerProfile
+    ? client.from('learner_profiles').update(profileValues).eq('user_id', user.id)
+    : client.from('learner_profiles').insert({
+      ...profileValues,
+      user_id: user.id,
+      guardian_approved: profileDataConsent.checked,
+      consent_version: PROFILE_CONSENT_VERSION,
+    });
+  const { data, error } = await profileQuery
+    .select('user_id, display_name, age, class_name, selected_exam_standard, selected_department, selected_subject, selected_exam_track, selected_question_count, guardian_approved')
+    .single();
+  if (error) throw error;
+  learnerProfile = mapLearnerProfile(data, user.email || '');
+  profileDataConsent.checked = false;
+  profileDataConsent.required = false;
+  profileDataConsentLabel.hidden = true;
+}
+
+async function refreshQuizAccess(client) {
+  const { data, error } = await client.rpc('get_quiz_access');
+  if (error) throw error;
+  const access = Array.isArray(data) ? data[0] : data;
+  activeAccess = {
+    approved: Boolean(access?.has_full_access),
+    trialStartedAt: access?.trial_started_at || '',
+    trialExpiresAt: access?.trial_expires_at || '',
+    trialExpired: Boolean(access?.trial_expired),
+  };
+}
+
+function setActiveProfile(isActive) {
+  signOutButton.hidden = !isActive;
+}
+
+async function activateSession(client, session) {
+  authenticatedUser = session.user;
+  learnerProfile = await loadLearnerProfile(client, authenticatedUser);
+  await refreshQuizAccess(client);
+  candidateEmailInput.value = authenticatedUser.email || '';
+  candidateEmailInput.readOnly = true;
+  profileDataConsent.required = !learnerProfile;
+  profileDataConsentLabel.hidden = Boolean(learnerProfile);
+  if (learnerProfile) restoreParticipantProfile(learnerProfile);
   signInPanel.hidden = true;
   setupPanel.hidden = false;
-  setActiveProfile(email);
-  updateTrialStatus(email);
-  updatePracticeDashboard(email);
+  setActiveProfile(true);
+  updateTrialStatus();
+  updatePracticeDashboard();
+  if (!learnerProfile) {
+    accountStatus.hidden = false;
+    accountStatus.textContent = 'Complete your learner profile and consent below to continue.';
+  }
 }
 
-function saveParticipantProfile(profile) {
-  const email = String(profile.email || '').trim().toLowerCase();
-  if (!email) return;
-  const profiles = getStoredProfiles();
-  profiles[email] = {
-    name: profile.name,
-    email,
-    age: profile.age,
-    className: profile.className,
-    examStandard: profile.examStandard,
-    departmentValue: profile.departmentValue,
-    subjectValue: profile.subjectValue,
-    questionCount: profile.questionCount,
-  };
-  window.localStorage.setItem(STORAGE_KEYS.profiles, JSON.stringify(profiles));
+async function signOut() {
+  try {
+    const client = await getSupabaseClient();
+    const { error } = await client.auth.signOut({ scope: 'local' });
+    if (error) throw error;
+    authenticatedUser = null;
+    learnerProfile = null;
+    activeAccess = { approved: false, trialStartedAt: '', trialExpiresAt: '', trialExpired: false };
+    candidateEmailInput.readOnly = false;
+    clearInterval(timerInterval);
+    timerInterval = null;
+    closeAccessModal();
+    candidate = null;
+    questions = [];
+    quizAttemptId = null;
+    candidateNameInput.value = '';
+    candidateAgeInput.value = '';
+    candidateClassInput.value = '';
+    candidateEmailInput.value = '';
+    accountStatus.hidden = true;
+    quizPanel.hidden = true;
+    resultPanel.hidden = true;
+    setupPanel.hidden = true;
+    signInPanel.hidden = false;
+    setActiveProfile(false);
+    signInStatus.hidden = true;
+    signInEmailInput.value = '';
+    signInEmailInput.focus({ preventScroll: true });
+  } catch (error) {
+    console.error('Could not sign out from Supabase.', error);
+    signInStatus.hidden = false;
+    signInStatus.textContent = `Sign-out failed: ${error.message}`;
+  }
+}
+
+async function restoreActiveProfile() {
+  if (!window.DY_SUPABASE_CONFIG?.url || !window.DY_SUPABASE_CONFIG?.anonKey) {
+    signInStatus.hidden = false;
+    signInStatus.textContent = 'Secure sign-in is unavailable until Supabase is configured by the site owner.';
+    return;
+  }
+  try {
+    const client = await getSupabaseClient();
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    if (data.session) await activateSession(client, data.session);
+  } catch (error) {
+    console.error('Could not restore the Supabase session.', error);
+    signInStatus.hidden = false;
+    signInStatus.textContent = `Secure sign-in could not start: ${error.message}`;
+  }
 }
 
 function restoreParticipantProfile(profile) {
-  participantEmailConsent.checked = false;
   candidateNameInput.value = profile.name || '';
   candidateAgeInput.value = profile.age || '';
   candidateClassInput.value = profile.className || '';
   candidateEmailInput.value = profile.email || '';
-  updateParticipantConsent(profile.email);
+  candidateEmailInput.readOnly = Boolean(authenticatedUser);
+  profileDataConsent.checked = false;
+  profileDataConsent.required = !profile.id;
+  profileDataConsentLabel.hidden = Boolean(profile.id);
   examStandardSelect.value = profile.examStandard || '';
   departmentSelect.value = profile.departmentValue || '';
   updateDepartmentSubjects();
   if (profile.subjectValue && [...subjectSelect.options].some((option) => option.value === profile.subjectValue)) {
     subjectSelect.value = profile.subjectValue;
+    examTrackSelect.value = profile.examTrack || '';
     updateQuestionCountOptions();
   }
   if (profile.questionCount && [...questionCountSelect.options].some((option) => option.value === String(profile.questionCount))) {
@@ -809,8 +934,8 @@ function restoreParticipantProfile(profile) {
 }
 
 function getTrialExpiry(access) {
-  const startedAt = Date.parse(access.trialStartedAt || '');
-  return Number.isFinite(startedAt) ? startedAt + TRIAL_DURATION_MS : null;
+  const expiresAt = Date.parse(access.trialExpiresAt || '');
+  return Number.isFinite(expiresAt) ? expiresAt : null;
 }
 
 function isTrialExpired(access) {
@@ -818,122 +943,144 @@ function isTrialExpired(access) {
   return expiresAt !== null && Date.now() >= expiresAt;
 }
 
-function updateTrialStatus(email) {
+function updateTrialStatus() {
   if (!trialStatus) return;
-  const access = getStoredAccess(email);
-  if (access.approved) {
-    trialStatus.textContent = 'Full access is enabled for this browser profile.';
+  if (!authenticatedUser) {
+    trialStatus.textContent = 'Create an account or sign in with an email link to start full practice.';
     return;
   }
-  const expiresAt = getTrialExpiry(access);
+  if (activeAccess.approved) {
+    trialStatus.textContent = 'Full access is enabled for your account.';
+    return;
+  }
+  const expiresAt = getTrialExpiry(activeAccess);
   if (expiresAt === null) {
-    trialStatus.textContent = 'Your 7-day full-access trial starts with your first quiz. After it ends, every selected round is limited to 20 questions.';
+    trialStatus.textContent = 'Your 7-day full-access trial starts with your first quiz. After it ends, rounds are limited to 20 questions.';
   } else if (Date.now() < expiresAt) {
     const date = new Date(expiresAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-    trialStatus.textContent = `Your 7-day full-access trial ends ${date}. After that, each selected round is limited to 20 questions.`;
+    trialStatus.textContent = `Your 7-day full-access trial ends ${date}. After that, rounds are limited to 20 questions.`;
   } else {
-    trialStatus.textContent = 'Your free week has ended. Each selected round is limited to 20 questions. Request full access to continue beyond 20.';
+    trialStatus.textContent = 'Your free week has ended. Each round is limited to 20 questions until full access is approved.';
   }
 }
 
-async function forwardParticipantDetails(participant) {
-  const access = getStoredAccess(participant.email);
-  if (access.participantDetailsForwardedAt) return true;
+async function sendSignInLink(email, registrationData = null) {
+  const client = await getSupabaseClient();
+  const options = {
+    emailRedirectTo: `${window.location.origin}${window.location.pathname}`,
+    shouldCreateUser: Boolean(registrationData),
+  };
+  if (registrationData) options.data = registrationData;
+  const { error } = await client.auth.signInWithOtp({ email, options });
+  if (error) throw error;
+}
 
-  const status = participantRegistrationStatus;
-  participantEmailFallback.hidden = true;
-  status.hidden = false;
-  status.textContent = 'Sending participant name and email to the quiz administrator…';
-  const nameField = participantRegistrationForm.querySelector('[name="name"]');
-  const emailField = participantRegistrationForm.querySelector('[name="email"]');
-  nameField.value = participant.name;
-  emailField.value = participant.email;
-
+async function saveQuizAttemptResult(completedQuestions, correctAnswers, recommendedTopic) {
+  if (!quizAttemptId || !authenticatedUser) return;
+  accountStatus.hidden = false;
+  accountStatus.textContent = 'Saving your result to your account…';
   try {
-    const response = await fetch(participantRegistrationForm.action, {
-      method: 'POST',
-      body: new FormData(participantRegistrationForm),
-      headers: { Accept: 'application/json' },
+    const client = await getSupabaseClient();
+    const { error } = await client.rpc('complete_quiz_attempt', {
+      p_attempt_id: quizAttemptId,
+      p_completed_questions: completedQuestions,
+      p_correct_answers: correctAnswers,
+      p_recommended_topic: recommendedTopic || null,
     });
-    if (!response.ok) throw new Error('Email service unavailable');
-    setStoredAccess(participant.email, { participantDetailsForwardedAt: new Date().toISOString() });
-    status.textContent = 'Participant name and email sent to the quiz administrator.';
-    return true;
-  } catch {
-    participantEmailFallback.href = `mailto:${ADMIN_EMAIL}?${new URLSearchParams({
-      subject: 'Quiz participant registration',
-      body: `New quiz participant\nName: ${participant.name}\nEmail: ${participant.email}`,
-    }).toString()}`;
-    participantEmailFallback.hidden = false;
-    status.textContent = 'Automatic email delivery failed. The quiz can continue, but please use the email link to forward the participant details.';
-    return false;
+    if (error) throw error;
+    accountStatus.textContent = 'Your result was saved to your account.';
+  } catch (error) {
+    console.error('Could not save the quiz result to Supabase.', error);
+    accountStatus.textContent = `Your result could not be saved online: ${error.message}`;
   }
-}
-
-function initialiseProfileControls() {
-  signInForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const email = signInEmailInput.value.trim().toLowerCase();
-    const profile = getStoredProfiles()[email];
-    signInStatus.hidden = false;
-    if (!profile) {
-      signInStatus.textContent = 'No saved profile was found on this device. Choose “Create a profile” to enter your details once.';
-      return;
-    }
-    restoreParticipantProfile(profile);
-    setActiveProfile(email);
-    signInPanel.hidden = true;
-    setupPanel.hidden = false;
-    signInStatus.hidden = true;
-    updateTrialStatus(email);
-    updatePracticeDashboard(email);
-    candidateNameInput.focus({ preventScroll: true });
-   });
-
-  createProfileButton.addEventListener('click', () => {
-    signInPanel.hidden = true;
-    setupPanel.hidden = false;
-    updateParticipantConsent(candidateEmailInput.value.trim());
-    updateTrialStatus(candidateEmailInput.value.trim());
-    updatePracticeDashboard(candidateEmailInput.value.trim());
-    candidateNameInput.focus({ preventScroll: true });
-  });
-
-  switchProfileButton.addEventListener('click', () => {
-    signOut();
-  });
 }
 
 function getStoredRecords() {
-  const raw = window.localStorage.getItem('distinct-youngsters-records');
-  return raw ? JSON.parse(raw) : [];
+  try {
+    const records = JSON.parse(window.localStorage.getItem(STORAGE_KEYS.records) || '[]');
+    return Array.isArray(records) ? records : [];
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    console.warn('Saved account progress is invalid and will be reset.', error);
+    return [];
+  }
 }
 
 function saveStoredRecords(records) {
-  window.localStorage.setItem('distinct-youngsters-records', JSON.stringify(records));
+  window.localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(records));
 }
 
 function updateParticipantRecord(participant) {
+  if (!authenticatedUser) return;
   const records = getStoredRecords();
-  const email = String(participant.email || '').trim().toLowerCase();
+  const userId = authenticatedUser.id;
   const nextRecord = {
-    name: participant.name,
-    email,
-    age: participant.age,
-    className: participant.className,
-    examStandard: participant.examStandard,
-    department: participant.department,
-    subject: participant.subject,
+    userId,
     attempts: Number(participant.attempts || 0),
     score: Number(participant.score || 0),
     lastUpdated: new Date().toISOString(),
   };
   if (Number.isFinite(participant.scorePercent)) nextRecord.scorePercent = participant.scorePercent;
   if (typeof participant.recommendedTopic === 'string') nextRecord.recommendedTopic = participant.recommendedTopic;
-  const index = records.findIndex((entry) => String(entry.email || '').toLowerCase() === email);
-  if (index >=  0) records[index] = { ...records[index], ...nextRecord };
-     else records.push(nextRecord);
+  const index = records.findIndex((entry) => entry.userId === userId);
+  if (index >= 0) records[index] = { ...records[index], ...nextRecord };
+  else records.push(nextRecord);
   saveStoredRecords(records);
+}
+
+function updatePracticeDashboard() {
+  const daily = getDailyPracticeState();
+  const messages = [];
+  if (daily.lastCompletedDate) {
+    messages.push(`Daily streak: ${daily.streak} ${daily.streak === 1 ? 'day' : 'days'} · latest score: ${daily.lastPercent}% · best: ${daily.bestPercent}%.`);
+  } else {
+    messages.push('No daily round yet. Today’s three questions build a streak saved only on this device.');
+  }
+
+  if (authenticatedUser) {
+    const record = getStoredRecords().find((entry) => entry.userId === authenticatedUser.id);
+    if (record && Number(record.attempts) > 0) {
+      const scoreSummary = Number.isFinite(record.scorePercent) ? ` Latest completed score: ${record.scorePercent}%.` : '';
+      const nextTopic = record.recommendedTopic ? ` Suggested next: review ${record.recommendedTopic}.` : '';
+      messages.push(`${record.attempts} questions answered in your saved profile.${scoreSummary}${nextTopic}`);
+    }
+  }
+
+  document.querySelectorAll('[data-progress-summary]').forEach((summary) => {
+    summary.textContent = messages.join(' ');
+  });
+}
+
+function initialiseProfileControls() {
+  signInForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const email = signInEmailInput.value.trim().toLowerCase();
+    signInStatus.hidden = false;
+    signInStatus.textContent = 'Sending a secure sign-in link…';
+    try {
+      await sendSignInLink(email);
+      signInStatus.textContent = 'Check your email for a secure sign-in link. It expires after a short time.';
+    } catch (error) {
+      console.error('Could not send the Supabase sign-in link.', error);
+      signInStatus.textContent = `Sign-in link could not be sent: ${error.message}`;
+    }
+  });
+
+  createProfileButton.addEventListener('click', () => {
+    signInPanel.hidden = true;
+    setupPanel.hidden = false;
+    if (!candidateEmailInput.value) candidateEmailInput.value = signInEmailInput.value.trim();
+    candidateEmailInput.readOnly = false;
+    profileDataConsent.required = true;
+    profileDataConsentLabel.hidden = false;
+    updateTrialStatus();
+    updatePracticeDashboard();
+    candidateNameInput.focus({ preventScroll: true });
+  });
+
+  switchProfileButton.addEventListener('click', () => {
+    void signOut();
+  });
 }
 
 function getRecommendedTopic() {
@@ -965,26 +1112,8 @@ function saveDailyPracticeResult(percent, recommendedTopic) {
     recommendedTopic,
   };
   window.localStorage.setItem(STORAGE_KEYS.dailyPractice, JSON.stringify(nextState));
-  updatePracticeDashboard(window.localStorage.getItem(STORAGE_KEYS.activeEmail) || '');
+  updatePracticeDashboard();
   return nextState;
-}
-
-function buildAccessRequestBody(details) {
-  return [
-    'Hello Admin,',
-    '',
-    'A participant has requested full access for the Distinct Youngsters quiz in the You Matter app.',
-    `Name: ${details.name || 'Participant'}`,
-    `Email: ${details.email || 'Unknown'}`,
-    `Department: ${details.department || 'Not stated'}`,
-    `Subject: ${details.subject || 'General quiz access'}`,
-    `Selected plan: ${details.plan || 'Admin review'}`,
-    '',
-    'Please approve or decline this access request.',
-    '',
-    'Regards,',
-    'You Matter — Distinct Youngsters',
-  ].join('\n');
 }
 
 function openAccessModal() {
@@ -992,18 +1121,13 @@ function openAccessModal() {
   if (!modal) return;
   const form = document.getElementById('access-request-form');
   const status = document.getElementById('access-form-status');
-  const emailFallback = document.getElementById('access-email-fallback');
   document.getElementById('access-name').value = candidate?.name || candidateNameInput.value.trim();
   document.getElementById('access-email').value = candidate?.email || candidateEmailInput.value.trim();
-  document.getElementById('access-quiz-subject').value = candidate?.subject || '';
-  document.getElementById('access-quiz-department').value = candidate?.department || '';
   status.hidden = true;
-  emailFallback.hidden = true;
-  emailFallback.href = '#';
   const submitButton = document.getElementById('submit-access-request');
   submitButton.type = 'submit';
   submitButton.onclick = null;
-  submitButton.textContent = 'Submit details & request access';
+  submitButton.textContent = 'Submit access request';
   if (form) [...form.elements].forEach((element) => { element.disabled = false; });
   modal.hidden = false;
   document.getElementById('access-name').focus({ preventScroll: true });
@@ -1043,45 +1167,37 @@ async function submitAccessRequest(event) {
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
   const status = document.getElementById('access-form-status');
-  const emailFallback = document.getElementById('access-email-fallback');
   const submitButton = document.getElementById('submit-access-request');
   const formElements = [...form.elements];
   submitButton.disabled = true;
   submitButton.textContent = 'Sending request…';
   status.hidden = true;
-  const replyTo = form.querySelector('[name="_replyto"]');
-  if (replyTo) replyTo.value = document.getElementById('access-email').value.trim();
 
   try {
-    const response = await fetch(form.action, {
-      method: 'POST',
-      body: new FormData(form),
-      headers: { Accept: 'application/json' },
+    if (!authenticatedUser) throw new Error('Sign in before submitting an access request.');
+    const client = await getSupabaseClient();
+    const formData = new FormData(form);
+    const { error } = await client.from('access_requests').insert({
+      plan: formData.get('plan'),
+      country: String(formData.get('country') || '').trim(),
+      account_type: formData.get('account_type'),
+      organization_name: formData.get('account_type') === 'Individual'
+        ? null
+        : String(formData.get('organization_name') || '').trim(),
+      quiz_subject: candidate?.subject || null,
+      quiz_department: candidate?.department || null,
     });
-    if (!response.ok) throw new Error('Email service unavailable');
-    const submittedEmail = document.getElementById('access-email').value.trim();
-    const plan = new FormData(form).get('plan');
-    setStoredAccess(submittedEmail, { requestStatus: 'pending', requestedPlan: plan });
-    status.textContent = 'Request sent for review. Please send your payment proof to adesanya.adegbemi@gmail.com. Full access will be granted after payment is confirmed and your request is approved.';
+    if (error) throw error;
+    status.textContent = 'Your request was saved securely for manual review. Send payment proof to adesanya.adegbemi@gmail.com. Access is enabled only after payment is confirmed.';
     formElements.forEach((element) => { element.disabled = true; });
     submitButton.textContent = 'Request sent';
     status.hidden = false;
   } catch (error) {
-    const requestFields = [...new FormData(form).entries()]
-      .filter(([name]) => !name.startsWith('_'))
-      .map(([name, value]) => `${name}: ${value}`)
-      .join('\n');
-    emailFallback.href = `mailto:${ADMIN_EMAIL}?${new URLSearchParams({
-      subject: 'Quiz full-access subscription request',
-      body: `Please review this access request.\n\n${requestFields}\n\nPayment proof should be sent to ${ADMIN_EMAIL}.`,
-    }).toString()}`;
-    emailFallback.hidden = false;
-    status.textContent = 'Automatic delivery is unavailable right now. Click the button again to open your email app and send the request.';
+    console.error('Could not save the Supabase access request.', error);
+    status.textContent = `Your request could not be saved: ${error.message}`;
     status.hidden = false;
     submitButton.disabled = false;
-    submitButton.type = 'button';
-    submitButton.textContent = 'Open email to send request';
-    submitButton.onclick = () => { window.location.href = emailFallback.href; };
+    submitButton.textContent = 'Submit access request';
   }
 }
 
@@ -1122,89 +1238,123 @@ async function startQuiz(event) {
     candidateEmailInput.reportValidity();
     return;
   }
-  updateParticipantConsent(participantEmail);
   if (!setupPanel.reportValidity()) return;
-  await curriculumBankReady;
-
-  candidate = {
-    name: candidateNameInput.value.trim(),
-    email: participantEmail,
-    age: candidateAgeInput.value,
-    className: candidateClassInput.value.trim(),
-    examStandard: examStandardSelect.value,
-    examStandardLabel: EXAM_STANDARD_LABELS[examStandardSelect.value],
-    department: departmentSelect.options[departmentSelect.selectedIndex].text,
-    subject: subjectSelect.options[subjectSelect.selectedIndex].text,
-  };
-
-  const accessState = getStoredAccess(candidate.email);
-  quizDifficultyLevel = candidate.examStandard;
-  const requestedCount = Number(questionCountSelect.value);
-  if (!Number.isInteger(requestedCount) || requestedCount < 1 || requestedCount > MAX_QUESTIONS_PER_QUIZ) {
-    participantRegistrationStatus.hidden = false;
-    participantRegistrationStatus.textContent = `Please select no more than ${MAX_QUESTIONS_PER_QUIZ} questions.`;
-    return;
-  }
-  requestedRoundCount = requestedCount;
-  const selectedSubject = subjectSelect.value;
-  const subjectPool = getQuestionPoolForDifficulty(selectedSubject, quizDifficultyLevel);
-  const availableCount = getUniqueQuestions(subjectPool).length;
-  if (!availableCount) {
-    participantRegistrationStatus.hidden = false;
-    participantRegistrationStatus.textContent = 'No questions are available for this subject. Please select another subject.';
-    return;
-  }
-  if (requestedCount > availableCount) {
-    participantRegistrationStatus.hidden = false;
-    participantRegistrationStatus.textContent = `Only ${availableCount} questions are available for ${getSubjectLabel(selectedSubject)}. Please select an offered question count.`;
-    return;
-  }
-  if (participantEmailConsent.checked && !accessState.participantConsentGivenAt && !accessState.participantDetailsForwardedAt) {
-    setStoredAccess(candidate.email, { participantConsentGivenAt: new Date().toISOString() });
-    updateParticipantConsent(candidate.email);
-  }
-  trialAttemptStart = Number(accessState.attempts || 0);
-  let currentAccess = accessState;
-  if (!accessState.approved && !accessState.trialStartedAt) {
-    currentAccess = setStoredAccess(candidate.email, {
-      approved: false,
-      plan: 'trial',
-      trialStartedAt: new Date().toISOString(),
-      attempts: trialAttemptStart,
-    });
-  }
-  const trialExpired = !currentAccess.approved && isTrialExpired(currentAccess);
-  trialLimitApplied = trialExpired && requestedCount > FREE_QUESTION_LIMIT;
-  const allowedCount = trialExpired ? Math.min(FREE_QUESTION_LIMIT, requestedCount) : requestedCount;
-  saveParticipantProfile({
-    ...candidate,
-    departmentValue: departmentSelect.value,
-    subjectValue: subjectSelect.value,
-    examStandard: examStandardSelect.value,
-    questionCount: requestedCount,
-  });
-  setActiveProfile(candidate.email);
   startButton.disabled = true;
-  await forwardParticipantDetails(candidate);
-  startButton.disabled = false;
-  updateTrialStatus(candidate.email);
-  questions = buildQuestionSet(subjectSelect.value, allowedCount, quizDifficultyLevel);
-  const requestedTimeLimit = getTimeLimitSeconds(questions.length);
-  const requestedTimeLabel = formatTimeLimit(requestedTimeLimit);
-  updateRoundTimeDisplay(questions.length);
-  questionIndex = 0;
-  score = 0;
-  answerHistory = [];
-  timeRemaining = requestedTimeLimit;
+  accountStatus.hidden = false;
+  accountStatus.textContent = 'Preparing the question bank…';
+  try {
+    await curriculumBankReady;
+    updateQuestionCountOptions();
+    const requestedCount = Number(questionCountSelect.value);
+    if (!Number.isInteger(requestedCount) || !QUESTION_COUNT_OPTIONS.includes(requestedCount)) {
+      throw new Error('Please select a valid question count.');
+    }
 
-  setupPanel.hidden = true;
-  resultPanel.hidden = true;
-  quizPanel.hidden = false;
-  candidateSummary.textContent = `Quiz for ${candidate.name} · ${candidate.email} · ${candidate.department} · ${candidate.subject} · ${candidate.examStandardLabel} standard · ${questions.length} questions · ${requestedTimeLabel}`;
-  quizDifficulty.textContent = `${candidate.examStandardLabel} STANDARD`;
-  updateParticipantRecord({ ...candidate, attempts: trialAttemptStart, score: 0 });
-  startTimer();
-  renderQuestion();
+    const selectedSubject = subjectSelect.value;
+    const subjectPool = getQuestionPoolForDifficulty(selectedSubject, examStandardSelect.value, examTrackSelect.value);
+    const availableCount = getUniqueQuestions(subjectPool).length;
+    if (!availableCount) throw new Error('No questions are available for this subject. Please select another subject.');
+    if (requestedCount > availableCount) {
+      throw new Error(`Only ${availableCount} questions are available for ${getSubjectLabel(selectedSubject)}.`);
+    }
+
+    const registrationData = {
+      learner_name: candidateNameInput.value.trim(),
+      learner_age: Number(candidateAgeInput.value),
+      learner_class: candidateClassInput.value.trim(),
+      guardian_approved: profileDataConsent.checked || Boolean(learnerProfile?.guardianApproved),
+      consent_version: PROFILE_CONSENT_VERSION,
+      exam_standard: examStandardSelect.value,
+      department: departmentSelect.value,
+      subject: selectedSubject,
+      exam_track: examTrackSelect.value,
+      question_count: requestedCount,
+    };
+    const client = await getSupabaseClient();
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData.session) {
+      await sendSignInLink(participantEmail, registrationData);
+      accountStatus.textContent = 'Check your email for a secure sign-in link. Open it on this device to finish creating your account and start practice.';
+      return;
+    }
+    if (sessionData.session.user.email?.toLowerCase() !== participantEmail.toLowerCase()) {
+      throw new Error('The account email does not match your signed-in Supabase account. Sign out and use the correct email.');
+    }
+
+    authenticatedUser = sessionData.session.user;
+    await saveLearnerProfile(client, authenticatedUser);
+    const { data: attemptData, error: attemptError } = await client.rpc('begin_quiz_attempt', {
+      p_requested_questions: requestedCount,
+      p_subject: getSubjectLabel(selectedSubject),
+      p_department: departmentSelect.options[departmentSelect.selectedIndex].text,
+    });
+    if (attemptError) throw attemptError;
+    const attempt = Array.isArray(attemptData) ? attemptData[0] : attemptData;
+    if (!attempt || typeof attempt.attempt_id !== 'string') {
+      throw new Error('The account service returned an invalid quiz attempt.');
+    }
+
+    quizAttemptId = attempt.attempt_id;
+    activeAccess = {
+      approved: Boolean(attempt.has_full_access),
+      trialStartedAt: attempt.trial_started_at || '',
+      trialExpiresAt: attempt.trial_expires_at || '',
+      trialExpired: Boolean(attempt.trial_expired),
+    };
+    const allowedCount = Number(attempt.allowed_questions);
+    if (!Number.isInteger(allowedCount) || allowedCount < 1 || allowedCount > requestedCount) {
+      throw new Error('The account service returned an invalid question limit.');
+    }
+    quizDifficultyLevel = examStandardSelect.value;
+    trialLimitApplied = allowedCount < requestedCount;
+    trialAttemptStart = Number(getStoredRecords().find((record) => record.userId === authenticatedUser.id)?.attempts || 0);
+    candidate = {
+      name: candidateNameInput.value.trim(),
+      email: authenticatedUser.email,
+      age: candidateAgeInput.value,
+      className: candidateClassInput.value.trim(),
+      examStandard: examStandardSelect.value,
+      examStandardLabel: EXAM_STANDARD_LABELS[examStandardSelect.value],
+      examTrack: examTrackSelect.value,
+      examTrackLabel: EXAM_TRACK_LABELS[examTrackSelect.value] || '',
+      department: departmentSelect.options[departmentSelect.selectedIndex].text,
+      subject: subjectSelect.options[subjectSelect.selectedIndex].text,
+      userId: authenticatedUser.id,
+    };
+    questions = buildQuestionSet(selectedSubject, allowedCount, quizDifficultyLevel, candidate.examTrack);
+    if (questions.length !== allowedCount) {
+      throw new Error(`Only ${questions.length} unique questions could be prepared; please choose a smaller round.`);
+    }
+    const requestedTimeLimit = getTimeLimitSeconds(questions.length);
+    const requestedTimeLabel = formatTimeLimit(requestedTimeLimit);
+    updateRoundTimeDisplay(questions.length);
+    questionIndex = 0;
+    score = 0;
+    answerHistory = [];
+    timeRemaining = requestedTimeLimit;
+
+    setupPanel.hidden = true;
+    resultPanel.hidden = true;
+    quizPanel.hidden = false;
+    const practiceLevelSummary = candidate.examTrackLabel ? `${candidate.examTrackLabel} exam track` : `${candidate.examStandardLabel} level`;
+    candidateSummary.textContent = `Quiz for ${candidate.name} · ${candidate.department} · ${candidate.subject} · ${practiceLevelSummary} · ${questions.length} questions · ${requestedTimeLabel}`;
+    quizDifficulty.textContent = candidate.examTrackLabel
+      ? candidate.examTrackLabel.replace('-style', '')
+      : `${candidate.examStandardLabel} level`;
+    updateParticipantRecord({ attempts: trialAttemptStart, score: 0 });
+    updateTrialStatus();
+    setActiveProfile(true);
+    accountStatus.hidden = true;
+    startTimer();
+    renderQuestion();
+  } catch (error) {
+    console.error('Could not start the authenticated quiz.', error);
+    accountStatus.hidden = false;
+    accountStatus.textContent = `Quiz could not start: ${error.message}`;
+  } finally {
+    startButton.disabled = false;
+  }
 }
 
 async function startDailyPractice() {
@@ -1228,14 +1378,13 @@ async function startDailyPractice() {
     guestReturnToSetup = !setupPanel.hidden;
     quizDifficultyLevel = 'jss1';
     trialAttemptStart = 0;
-    requestedRoundCount = questions.length;
     trialLimitApplied = false;
+    quizAttemptId = null;
     questionIndex = 0;
     score = 0;
     answerHistory = [];
     timeRemaining = 0;
-    participantRegistrationStatus.hidden = true;
-    participantEmailFallback.hidden = true;
+    accountStatus.hidden = true;
     resultRecommendation.hidden = true;
     createProfileFromResultButton.hidden = true;
     setupPanel.hidden = true;
@@ -1363,14 +1512,11 @@ function checkAnswer() {
 
   const attemptCount = questionIndex + 1;
   if (!candidate.isGuest) {
-    const access = getStoredAccess(candidate.email);
-    if (!access.approved) {
-      const totalAttempts = trialAttemptStart + attemptCount;
-      setStoredAccess(candidate.email, { approved: false, plan: 'trial', attempts: totalAttempts });
-      updateParticipantRecord({ ...candidate, attempts: totalAttempts, score });
-    }
+    const totalAttempts = trialAttemptStart + attemptCount;
+    updateParticipantRecord({ attempts: totalAttempts, score });
   }
   if (trialLimitApplied && attemptCount >= questions.length) {
+    void saveQuizAttemptResult(attemptCount, score, getRecommendedTopic());
     nextButton.innerHTML = 'Unlock full access <span aria-hidden="true">→</span>';
     openAccessModal();
     return;
@@ -1398,7 +1544,7 @@ function showResults(timeExpired = false) {
   resultTitle.textContent = title;
   resultCandidate.textContent = candidate.isGuest
     ? 'Daily challenge · Maths, science and English'
-    : `${candidate.name} · Age ${candidate.age} · ${candidate.className} · ${candidate.subject} · ${candidate.examStandardLabel}`;
+    : `${candidate.name} · ${candidate.className} · ${candidate.subject} · ${candidate.examTrackLabel || candidate.examStandardLabel}`;
   resultPercentage.textContent = `${percent}%`;
   resultScore.textContent = `${score} out of ${questions.length} correct`;
   resultMessage.textContent = message;
@@ -1418,20 +1564,16 @@ function showResults(timeExpired = false) {
     restartButton.textContent = 'Back to practice options';
   } else {
     updateParticipantRecord({
-      ...candidate,
       attempts: totalAttempts,
       score,
       scorePercent: percent,
       recommendedTopic,
     });
-    const access = getStoredAccess(candidate.email);
-    if (!access.approved) {
-      setStoredAccess(candidate.email, { approved: false, plan: 'trial', attempts: totalAttempts });
-    }
+    void saveQuizAttemptResult(completedQuestions, score, recommendedTopic);
     resultRecommendation.textContent = percent < 70
       ? `Suggested next step: review ${fallbackTopic}, then practise it again.`
       : `Strong progress. Try another subject next, and use the explanations to reinforce what you know.`;
-    updatePracticeDashboard(candidate.email);
+    updatePracticeDashboard();
     restartButton.innerHTML = 'Play again <span aria-hidden="true">↻</span>';
   }
 
@@ -1458,10 +1600,11 @@ function restartQuiz() {
 
 createProfileFromResultButton.addEventListener('click', () => {
   resultPanel.hidden = true;
-  signInPanel.hidden = false;
-  setupPanel.hidden = true;
+  signInPanel.hidden = true;
+  setupPanel.hidden = false;
   candidate = null;
-  signInEmailInput.focus({ preventScroll: true });
+  candidateEmailInput.readOnly = false;
+  candidateNameInput.focus({ preventScroll: true });
 });
 
 setupPanel.addEventListener('submit', startQuiz);
@@ -1471,6 +1614,7 @@ signOutButton.addEventListener('click', signOut);
 departmentSelect.addEventListener('change', updateDepartmentSubjects);
 subjectSelect.addEventListener('change', updateQuestionCountOptions);
 examStandardSelect.addEventListener('change', () => {
+  updateDifficultyHint();
   if (subjectSelect.value) {
     [...subjectSelect.options].forEach((option) => {
       if (option.value) option.textContent = getSubjectLabel(option.value);
@@ -1478,18 +1622,9 @@ examStandardSelect.addEventListener('change', () => {
     updateQuestionCountOptions();
   }
 });
+examTrackSelect.addEventListener('change', updateQuestionCountOptions);
 candidateAgeInput.addEventListener('input', updateDifficultyHint);
 candidateClassInput.addEventListener('input', updateDifficultyHint);
-candidateEmailInput.addEventListener('input', () => {
-  participantEmailConsent.checked = false;
-  updateParticipantConsent(candidateEmailInput.value.trim());
-});
-candidateEmailInput.addEventListener('change', () => {
-  updateParticipantConsent(candidateEmailInput.value.trim());
-  updateTrialStatus(candidateEmailInput.value.trim());
-  updateQuestionCountOptions();
-  updateRoundTimeDisplay();
-});
 nextButton.addEventListener('click', checkAnswer);
 restartButton.addEventListener('click', restartQuiz);
 questionCountSelect.addEventListener('change', () => {
@@ -1543,8 +1678,16 @@ if (window.matchMedia('(display-mode: standalone)').matches || navigator.standal
 updateRoundTimeDisplay();
 updateDifficultyHint();
 updateDepartmentSubjects();
-curriculumBankReady = Promise.resolve();
-updateTrialStatus('');
+curriculumBankReady = loadCurriculumQuestionBank()
+  .then(() => {
+    updateQuestionCountOptions();
+  })
+  .catch((error) => {
+    curriculumBankLoadError = true;
+    console.error('JSS 1 curriculum banks could not be loaded; general practice banks remain available.', error);
+    updateQuestionCountOptions();
+  });
+updateTrialStatus();
 updatePracticeDashboard();
 initialiseAccessControls();
 restoreActiveProfile();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'you-matter-v37';
+const CACHE_NAME = 'you-matter-v44';
 const APP_FILES = [
   './',
   './index.html',
@@ -53,6 +53,7 @@ const APP_FILES = [
   './question-bank/nigeria-jss1-basic-science.md',
   './question-bank/nigeria-jss1-english-studies.md',
   './script.js',
+  './supabase-config.js',
   './manifest.webmanifest',
   './icons/app-icon.svg',
 ];
@@ -60,7 +61,9 @@ const APP_FILES = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_FILES))
+      .then((cache) => cache.addAll(APP_FILES.filter((asset) => (
+        !/\.(?:jpe?g|png|webp)$/i.test(asset) || asset === '../christmas-tree.jpg'
+      ))))
       .then(() => self.skipWaiting()),
   );
 });
@@ -86,9 +89,11 @@ self.addEventListener('fetch', (event) => {
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+        .then(async (response) => {
+          if (response.ok) {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(event.request, response.clone());
+          }
           return response;
         })
         .catch(async () => (await caches.match(event.request)) || caches.match('./index.html')),

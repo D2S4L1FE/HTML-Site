@@ -6,13 +6,9 @@
     const christmasObjects = document.createElement('div');
     christmasObjects.className = 'christmas-objects';
     [
-        ['christmas-sleigh', '🛷🎅🦌🦌'],
         ['christmas-tree christmas-tree-right', '🎄'],
         ['christmas-gifts christmas-gifts-left', '🎁🎁🎁'],
         ['christmas-gifts christmas-gifts-right', '🎁🎁🎁'],
-        ['christmas-santa', '🎅'],
-        ['christmas-deer christmas-deer-left', '🦌'],
-        ['christmas-deer christmas-deer-right', '🦌'],
         ['christmas-snowman', '☃']
     ].forEach(([className, symbol]) => {
         const object = document.createElement('span');
