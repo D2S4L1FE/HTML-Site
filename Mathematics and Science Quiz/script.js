@@ -972,7 +972,12 @@ async function sendSignInLink(email, registrationData = null) {
   };
   if (registrationData) options.data = registrationData;
   const { error } = await client.auth.signInWithOtp({ email, options });
-  if (error) throw error;
+  if (error) {
+    if (error.message.toLowerCase().includes('signups not allowed for otp')) {
+      throw new Error('New email signups are disabled in Supabase. Enable user signups in Authentication settings, then try again. Existing accounts can still sign in.');
+    }
+    throw error;
+  }
 }
 
 async function saveQuizAttemptResult(completedQuestions, correctAnswers, recommendedTopic) {

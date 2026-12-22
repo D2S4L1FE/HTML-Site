@@ -13,7 +13,7 @@ For a quick UI preview, open `index.html` in a modern web browser. No build step
 ## Configure Supabase
 
 1. Create a Supabase project and run [`supabase/migrations/20261221000000_initial.sql`](supabase/migrations/20261221000000_initial.sql) in the SQL Editor.
-2. Enable the Email provider and configure SMTP for production magic-link delivery. Set the project Site URL and allow the deployed quiz URL as a redirect.
+2. Enable the Email provider and allow new users to sign up in the Supabase Authentication settings. Configure SMTP for production magic-link delivery. Set the project Site URL and allow the deployed quiz URL as a redirect.
 3. Copy the project URL and its public anon/publishable key into `supabase-config.js`. These are browser-visible values protected by the migration's row-level security policies. **Never put a Supabase service-role key in this app.**
 4. Deploy the static folder over HTTPS. Account creation, sign-in, trial checks, access requests, and result saving require a connection to the configured Supabase project. The no-account daily challenge remains available offline.
 
